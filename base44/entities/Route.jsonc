@@ -1,0 +1,94 @@
+{
+  "name": "Route",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "home_bus_number": {
+      "type": "string",
+      "description": "Bus normally assigned to this route"
+    },
+    "is_demo": {
+      "type": "boolean",
+      "default": true
+    },
+    "start_time": {
+      "type": "string",
+      "description": "HH:mm departure time used for live data schedules"
+    },
+    "stops": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          },
+          "seq": {
+            "type": "number"
+          },
+          "t": {
+            "type": "number",
+            "description": "Scheduled seconds after route start"
+          },
+          "is_school": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "path": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        }
+      },
+      "description": "Official road geometry [lat,lng,sec]"
+    },
+    "total_sec": {
+      "type": "number"
+    },
+    "change_notice": {
+      "type": "string",
+      "description": "Staff-issued route change message"
+    },
+    "change_effective_date": {
+      "type": "string",
+      "format": "date"
+    }
+  },
+  "required": [
+    "name",
+    "home_bus_number"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "name": "Substitution",
+  "type": "object",
+  "properties": {
+    "original_bus_number": {
+      "type": "string"
+    },
+    "replacement_bus_number": {
+      "type": "string"
+    },
+    "route_id": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "one_day",
+        "multi_day",
+        "permanent",
+        "emergency"
+      ],
+      "default": "one_day"
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "end_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Empty = permanent"
+    },
+    "from_stop_seq": {
+      "type": "number",
+      "description": "Optional: first stop covered (for split coverage)"
+    },
+    "to_stop_seq": {
+      "type": "number",
+      "description": "Optional: last stop covered"
+    },
+    "stops_changed": {
+      "type": "boolean",
+      "default": false
+    },
+    "new_stop_id": {
+      "type": "string"
+    },
+    "pickup_time_changed": {
+      "type": "boolean",
+      "default": false
+    },
+    "new_pickup_time": {
+      "type": "string",
+      "description": "e.g. 7:48 AM"
+    },
+    "message": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "published",
+        "cancelled"
+      ],
+      "default": "published"
+    }
+  },
+  "required": [
+    "original_bus_number",
+    "replacement_bus_number",
+    "start_date"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

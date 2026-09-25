@@ -1,0 +1,93 @@
+{
+  "name": "Bus",
+  "type": "object",
+  "properties": {
+    "bus_number": {
+      "type": "string",
+      "description": "Bus number shown to parents"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    },
+    "is_demo": {
+      "type": "boolean",
+      "default": true,
+      "description": "Simulated demo bus"
+    },
+    "data_source": {
+      "type": "string",
+      "enum": [
+        "demo",
+        "live"
+      ],
+      "default": "demo",
+      "description": "demo = simulated GPS, live = gps_* fields from a real tracker"
+    },
+    "current_route_id": {
+      "type": "string",
+      "description": "Route this bus is operating today"
+    },
+    "gps_lat": {
+      "type": "number"
+    },
+    "gps_lng": {
+      "type": "number"
+    },
+    "gps_heading": {
+      "type": "number"
+    },
+    "gps_timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sim_scenario": {
+      "type": "string",
+      "enum": [
+        "normal",
+        "delayed",
+        "stale_gps",
+        "deviation"
+      ],
+      "default": "normal"
+    },
+    "sim_delay_min": {
+      "type": "number",
+      "default": 0
+    },
+    "sim_path": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        }
+      },
+      "description": "Demo only: actual driven path [lat,lng,sec] for deviation scenario"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "bus_number"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
