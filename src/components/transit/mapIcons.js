@@ -12,7 +12,10 @@ export const busIcon = (num, heading, cls = '') =>
     html: `<div class="bus-pin ${cls}">${cls.includes('is-stale') ? '' : `<div class="bus-dir" style="transform:rotate(${heading}deg)"></div>`}<span>${String(num).replace(/[^\w]/g, '')}</span></div>`,
   });
 
-export const schoolIcon = L.divIcon({ className: '', iconSize: [34, 34], iconAnchor: [17, 17], html: '<div class="school-pin">NA</div>' });
+export const MIDDLE_SCHOOL = [42.6924934, -71.1224139];
+
+export const schoolIcon = (label = 'NA') =>
+  L.divIcon({ className: '', iconSize: [34, 34], iconAnchor: [17, 17], html: `<div class="school-pin">${label}</div>` });
 
 export const childIcon = (label) =>
   L.divIcon({ className: '', iconSize: [40, 40], iconAnchor: [20, 48], html: `<div class="child-pin"><span>${label}</span></div>` });
