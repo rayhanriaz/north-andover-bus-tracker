@@ -12,7 +12,7 @@ import TimeGrid from './TimeGrid';
 export default function StatusHero({ t }) {
   return (
     <section className="rounded-3xl border border-white/10 bg-card p-5 sm:p-7">
-      <div className="eyebrow">{greeting()}</div>
+      <div className="eyebrow">{greeting()} · your child</div>
       <h1 className="mt-1 truncate font-display text-5xl font-black tracking-tight">{t.child.name}</h1>
       <div className="mt-4 flex flex-wrap items-center gap-2.5">
         <span className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 font-display text-sm font-extrabold text-black">
