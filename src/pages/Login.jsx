@@ -127,6 +127,13 @@ export default function Login() {
           )}
         </Button>
       </form>
+
+      <p className="mt-6 text-center text-xs text-muted-foreground">
+        Bus driver?{" "}
+        <Link to="/drive" className="text-primary font-medium hover:underline">
+          Open the driver console
+        </Link>
+      </p>
     </AuthLayout>
   );
 }

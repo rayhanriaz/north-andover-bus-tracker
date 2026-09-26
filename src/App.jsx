@@ -24,6 +24,7 @@ import AdminLiveMap from '@/pages/admin/AdminLiveMap';
 import AdminSubstitutions from '@/pages/admin/AdminSubstitutions';
 import AdminBuses from '@/pages/admin/AdminBuses';
 import AdminRoutes from '@/pages/admin/AdminRoutes';
+import Drive from '@/pages/Drive';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -71,6 +72,7 @@ const AuthenticatedApp = () => {
           <Route path="buses" element={<AdminBuses />} />
           <Route path="routes" element={<AdminRoutes />} />
         </Route>
+        <Route path="/drive" element={<Drive />} />
       </Route>
       <Route path="*" element={<PageNotFound />} />
     </Routes>
