@@ -1,7 +1,7 @@
 import React from 'react';
-import { AlertTriangle, Route, WifiOff, Clock, MapPin, CheckCircle2, Navigation, CloudSnow } from 'lucide-react';
+import { AlertTriangle, Route, WifiOff, Clock, MapPin, CheckCircle2, Navigation, CloudSnow, Megaphone, Bell } from 'lucide-react';
 
-const ICONS = { substitution: AlertTriangle, route_change: Route, gps: WifiOff, delay: Clock, approaching: MapPin, arrived: CheckCircle2, reroute: Navigation, weather: CloudSnow };
+const ICONS = { substitution: AlertTriangle, route_change: Route, gps: WifiOff, delay: Clock, approaching: MapPin, arrived: CheckCircle2, reroute: Navigation, weather: CloudSnow, announcement: Megaphone, nearby: Bell };
 const TONE = {
   high: 'border-primary/60 bg-primary/10',
   medium: 'border-amber-400/25 bg-amber-400/[0.04]',

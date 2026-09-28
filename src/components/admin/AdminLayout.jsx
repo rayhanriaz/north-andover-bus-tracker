@@ -1,18 +1,21 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { ShieldAlert, ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/lib/AuthContext';
 import DemoBadge from '@/components/transit/DemoBadge';
+import AdminCodeGate from '@/components/admin/AdminCodeGate';
 
 const TABS = [
   { to: '/admin', label: 'Live Map' },
   { to: '/admin/substitutions', label: 'Substitutions' },
   { to: '/admin/buses', label: 'Buses' },
   { to: '/admin/routes', label: 'Routes & Stops' },
+  { to: '/admin/notify', label: 'Notify' },
 ];
 
 export default function AdminLayout() {
   const { user } = useAuth();
+  const [unlocked, setUnlocked] = useState(() => sessionStorage.getItem('admin_code_ok') === '1');
   if (user?.role !== 'admin') {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center p-6 text-center">
@@ -23,15 +26,16 @@ export default function AdminLayout() {
       </div>
     );
   }
+  if (!unlocked) return <AdminCodeGate onUnlocked={() => setUnlocked(true)} />;
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-[1100] border-b border-white/5 bg-background/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 md:px-6">
           <div className="flex items-center gap-3">
-            <div className="grid h-9 w-9 place-items-center rounded-xl bg-primary font-display text-sm font-black">NA</div>
+            <div className="grid h-9 place-items-center rounded-xl bg-primary px-2 font-display text-[11px] font-black text-white">NORA</div>
             <div className="leading-tight">
               <div className="font-display text-[15px] font-extrabold">Transportation Office</div>
-              <div className="text-[11px] text-muted-foreground">North Andover High School</div>
+              <div className="text-[11px] text-muted-foreground">North Andover Route Assistant</div>
             </div>
           </div>
           <nav className="order-last -mx-1 flex w-full gap-1 overflow-x-auto md:order-none md:w-auto">

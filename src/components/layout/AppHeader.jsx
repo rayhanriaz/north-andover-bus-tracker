@@ -8,10 +8,10 @@ export default function AppHeader({ demo, alertCount }) {
     <header className="sticky top-0 z-[1100] border-b border-white/5 bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4">
         <Link to="/" className="flex items-center gap-3">
-          <div className="grid h-9 w-9 place-items-center rounded-xl bg-primary font-display text-sm font-black text-white">NA</div>
+          <div className="grid h-9 place-items-center rounded-xl bg-primary px-2 font-display text-[11px] font-black text-white">NORA</div>
           <div className="leading-tight">
-            <div className="font-display text-[15px] font-extrabold tracking-tight">Bus Tracker</div>
-            <div className="text-[11px] text-muted-foreground">North Andover High School</div>
+            <div className="font-display text-[15px] font-extrabold tracking-tight">NORA</div>
+            <div className="text-[11px] text-muted-foreground">North Andover Route Assistant</div>
           </div>
         </Link>
         <nav className="hidden items-center gap-1 md:flex">

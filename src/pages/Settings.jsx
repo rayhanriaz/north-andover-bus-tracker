@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Pencil, Trash2, Shield, RotateCcw, MapPin, Bus } from 'lucide-react';
+import { Plus, Pencil, Trash2, Shield, RotateCcw, MapPin, Bus, Bell, BellOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useParent } from '@/lib/transit/ParentContext';
 import { clearProfile } from '@/lib/transit/storage';
@@ -21,6 +21,12 @@ export default function Settings() {
   };
   const remove = (id) => update({ ...profile, children: kids.filter((k) => k.id !== id) });
   const reset = () => { clearProfile(); window.location.href = '/setup'; };
+  const toggleNotif = async (val) => {
+    if (val && typeof Notification !== 'undefined' && Notification.permission === 'default') {
+      try { await Notification.requestPermission(); } catch {}
+    }
+    update({ ...profile, prefs: { ...profile?.prefs, notifications: val } });
+  };
 
   return (
     <div className="mx-auto max-w-2xl space-y-4 py-6">
@@ -45,6 +51,20 @@ export default function Settings() {
         </button>
       </section>
       <AddressCard address={profile.address} onSave={(address) => update({ ...profile, address })} />
+      <section className="rounded-3xl border border-white/10 bg-card p-4">
+        <div className="flex items-center gap-4">
+          <div className={`grid h-11 w-11 place-items-center rounded-2xl ${profile?.prefs?.notifications ? 'bg-primary text-white' : 'bg-white/10 text-muted-foreground'}`}>
+            {profile?.prefs?.notifications ? <Bell className="h-5 w-5" /> : <BellOff className="h-5 w-5" />}
+          </div>
+          <div className="flex-1">
+            <div className="font-display text-base font-bold">Notifications</div>
+            <p className="text-xs text-muted-foreground">Weather, substitutions, route changes and arrival alerts.</p>
+          </div>
+          <button onClick={() => toggleNotif(!profile?.prefs?.notifications)} className={`h-7 w-12 rounded-full p-1 transition ${profile?.prefs?.notifications ? 'bg-primary' : 'bg-white/15'}`}>
+            <div className={`h-5 w-5 rounded-full bg-white transition-transform ${profile?.prefs?.notifications ? 'translate-x-5' : 'translate-x-0'}`} />
+          </button>
+        </div>
+      </section>
       {data.buses.some((b) => b.is_demo) && (
         <DemoScenarios demoWeather={profile.prefs?.demoWeather} onToggleWeather={(v) => update({ ...profile, prefs: { ...profile.prefs, demoWeather: v } })} />
       )}

@@ -1,5 +1,18 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
 
+const DEFAULT_SPEED_LIMIT_MPH = 30;
+const SPEEDING_OVER_LIMIT = 15; // flag when speed exceeds limit + 15 mph
+const SPEED_ALERT_COOLDOWN_MS = 5 * 60 * 1000;
+
+function haversineMeters(lat1, lng1, lat2, lng2) {
+  const R = 6371000;
+  const toRad = (d) => (d * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
@@ -22,6 +35,37 @@ export default async function(req) {
     if (!bus) return Response.json({ error: `No bus found with number ${bus_number}` }, { status: 404 });
 
     const updated_at = new Date().toISOString();
+    const nowMs = new Date(updated_at).getTime();
+
+    // Speeding detection (non-fatal — never blocks the location update)
+    let speedMph = null;
+    try {
+      if (typeof bus.gps_lat === 'number' && typeof bus.gps_lng === 'number' && bus.gps_timestamp) {
+        const prevMs = new Date(bus.gps_timestamp).getTime();
+        const dtSec = (nowMs - prevMs) / 1000;
+        if (dtSec > 1 && dtSec < 60) {
+          const meters = haversineMeters(bus.gps_lat, bus.gps_lng, lat, lng);
+          speedMph = (meters / dtSec) * 2.23694;
+        }
+      }
+      let speedLimit = DEFAULT_SPEED_LIMIT_MPH;
+      if (bus.current_route_id) {
+        try {
+          const route = await base44.asServiceRole.entities.Route.get(bus.current_route_id);
+          if (route && typeof route.speed_limit_mph === 'number') speedLimit = route.speed_limit_mph;
+        } catch { /* use default */ }
+      }
+      if (speedMph != null && speedMph > speedLimit + SPEEDING_OVER_LIMIT) {
+        const recent = await base44.asServiceRole.entities.SpeedAlert.filter({ bus_number }, { sort: '-created_date', limit: 1 });
+        const lastMs = recent[0]?.created_date ? new Date(recent[0].created_date).getTime() : 0;
+        if (nowMs - lastMs > SPEED_ALERT_COOLDOWN_MS) {
+          await base44.asServiceRole.entities.SpeedAlert.create({
+            bus_number, speed_mph: Math.round(speedMph), speed_limit_mph: speedLimit, lat, lng,
+          });
+        }
+      }
+    } catch { /* ignore */ }
+
     await base44.asServiceRole.entities.Bus.update(bus.id, {
       gps_lat: lat,
       gps_lng: lng,
@@ -32,7 +76,7 @@ export default async function(req) {
       active: true,
     });
 
-    return Response.json({ ok: true, bus_number, updated_at });
+    return Response.json({ ok: true, bus_number, updated_at, speed_mph: speedMph != null ? Math.round(speedMph) : null });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

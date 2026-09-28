@@ -4,6 +4,7 @@ import useNow from '@/hooks/useNow';
 import useReroutes from '@/hooks/useReroutes';
 import { trackChild } from './tracking';
 import { loadProfile, saveProfile } from './storage';
+import NotificationsManager from '@/components/transit/NotificationsManager';
 
 const Ctx = createContext(null);
 
@@ -28,6 +29,7 @@ export function ParentProvider({ children }) {
 
   return (
     <Ctx.Provider value={{ profile, update, tracks, selected, setSelectedId, data, now }}>
+      <NotificationsManager />
       {children}
     </Ctx.Provider>
   );

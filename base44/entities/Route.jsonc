@@ -60,6 +60,11 @@
     "total_sec": {
       "type": "number"
     },
+    "speed_limit_mph": {
+      "type": "number",
+      "default": 30,
+      "description": "Posted speed limit (mph) used for speeding alerts on this route"
+    },
     "change_notice": {
       "type": "string",
       "description": "Staff-issued route change message"

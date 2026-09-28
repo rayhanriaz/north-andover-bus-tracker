@@ -41,7 +41,7 @@ export default function BusMap({ track, childStopId, childLabel, interactive = t
         </CircleMarker>
       ))}
       {school && (
-        <Marker position={[school.lat, school.lng]} icon={schoolIcon('NA')}>
+        <Marker position={[school.lat, school.lng]} icon={schoolIcon('HS')}>
           <Tooltip direction="top" offset={[0, -16]}>North Andover High School</Tooltip>
         </Marker>
       )}

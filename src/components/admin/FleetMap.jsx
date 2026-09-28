@@ -32,7 +32,7 @@ export default function FleetMap({ items, selectedId, onSelect }) {
           <Tooltip direction="top">{s.name}</Tooltip>
         </CircleMarker>
       ))}
-      <Marker position={SCHOOL} icon={schoolIcon('NA')}><Tooltip direction="top" offset={[0, -16]}>North Andover High School</Tooltip></Marker>
+      <Marker position={SCHOOL} icon={schoolIcon('HS')}><Tooltip direction="top" offset={[0, -16]}>North Andover High School</Tooltip></Marker>
       <Marker position={MIDDLE_SCHOOL} icon={schoolIcon('MS')}><Tooltip direction="top" offset={[0, -16]}>North Andover Middle School</Tooltip></Marker>
       {items.filter((i) => i.track.vehicle).map((i) => <FleetMarker key={i.bus.id} item={i} onSelect={onSelect} />)}
     </MapContainer>

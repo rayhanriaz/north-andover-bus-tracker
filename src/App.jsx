@@ -24,6 +24,7 @@ import AdminLiveMap from '@/pages/admin/AdminLiveMap';
 import AdminSubstitutions from '@/pages/admin/AdminSubstitutions';
 import AdminBuses from '@/pages/admin/AdminBuses';
 import AdminRoutes from '@/pages/admin/AdminRoutes';
+import AdminNotify from '@/pages/admin/AdminNotify';
 import Drive from '@/pages/Drive';
 
 const AuthenticatedApp = () => {
@@ -71,6 +72,7 @@ const AuthenticatedApp = () => {
           <Route path="substitutions" element={<AdminSubstitutions />} />
           <Route path="buses" element={<AdminBuses />} />
           <Route path="routes" element={<AdminRoutes />} />
+          <Route path="notify" element={<AdminNotify />} />
         </Route>
         <Route path="/drive" element={<Drive />} />
       </Route>

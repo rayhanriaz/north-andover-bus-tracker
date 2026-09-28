@@ -2,6 +2,7 @@ import React from 'react';
 import { useParent } from '@/lib/transit/ParentContext';
 import { buildAlerts } from '@/lib/transit/alerts';
 import useWeather from '@/hooks/useWeather';
+import useAnnouncements from '@/hooks/useAnnouncements';
 import PageLoader from '@/components/transit/PageLoader';
 import ChildrenOverview from '@/components/home/ChildrenOverview';
 import SubstitutionAlert from '@/components/home/SubstitutionAlert';
@@ -14,8 +15,9 @@ import WeatherCard from '@/components/home/WeatherCard';
 export default function Home() {
   const { tracks, selected: t, setSelectedId, data, profile } = useParent();
   const weather = useWeather(profile?.prefs?.demoWeather);
+  const announcements = useAnnouncements();
   if (!data.ready || !t) return <PageLoader />;
-  const alerts = buildAlerts([t]).filter((a) => a.type !== 'substitution' && a.type !== 'route_change');
+  const alerts = buildAlerts([t], weather, announcements).filter((a) => a.type !== 'substitution' && a.type !== 'route_change');
 
   return (
     <div className="mx-auto max-w-2xl space-y-4 py-5">

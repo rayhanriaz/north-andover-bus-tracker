@@ -12,7 +12,7 @@ export default function SetupShell({ step, total, title, subtitle, onBack, child
               <ChevronLeft className="h-5 w-5" />
             </button>
           ) : (
-            <div className="grid h-9 w-9 place-items-center rounded-xl bg-primary font-display text-sm font-black">NA</div>
+            <div className="grid h-9 place-items-center rounded-xl bg-primary px-2 font-display text-[11px] font-black text-white">NORA</div>
           )}
           <div className="flex flex-1 gap-1.5">
             {Array.from({ length: total }).map((_, i) => (

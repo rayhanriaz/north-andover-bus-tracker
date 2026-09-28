@@ -1,0 +1,51 @@
+{
+  "name": "SpeedAlert",
+  "type": "object",
+  "properties": {
+    "bus_number": {
+      "type": "string"
+    },
+    "speed_mph": {
+      "type": "number"
+    },
+    "speed_limit_mph": {
+      "type": "number"
+    },
+    "lat": {
+      "type": "number"
+    },
+    "lng": {
+      "type": "number"
+    },
+    "acknowledged": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "bus_number",
+    "speed_mph"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

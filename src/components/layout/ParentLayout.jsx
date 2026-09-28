@@ -2,13 +2,15 @@ import React from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 import { useParent } from '@/lib/transit/ParentContext';
 import { buildAlerts } from '@/lib/transit/alerts';
+import useAnnouncements from '@/hooks/useAnnouncements';
 import AppHeader from './AppHeader';
 import BottomNav from './BottomNav';
 
 export default function ParentLayout() {
   const { profile, tracks, data } = useParent();
+  const announcements = useAnnouncements();
   if (!profile?.children?.length) return <Navigate to="/setup" replace />;
-  const alertCount = buildAlerts(tracks).filter((a) => a.severity !== 'info').length;
+  const alertCount = buildAlerts(tracks, undefined, announcements).filter((a) => a.severity !== 'info').length;
   const demo = data.buses.some((b) => b.is_demo);
 
   return (

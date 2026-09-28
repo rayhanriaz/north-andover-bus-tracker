@@ -39,8 +39,8 @@ export default function Login() {
   return (
     <AuthLayout
       icon={LogIn}
-      title="Welcome back"
-      subtitle="Log in to your account"
+      title="NORA"
+      subtitle="North Andover Route Assistant"
       footer={
         <>
           Don't have an account?{" "}
