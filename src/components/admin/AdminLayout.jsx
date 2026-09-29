@@ -4,6 +4,9 @@ import { ShieldAlert, ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/lib/AuthContext';
 import DemoBadge from '@/components/transit/DemoBadge';
 import AdminCodeGate from '@/components/admin/AdminCodeGate';
+import { Image } from '@/components/ui/image';
+
+const LOGO = 'https://media.base44.com/images/public/6ab5dcbfe866793c518dcd76/698c2878e_ChatGPTImageSep27202612_02_39PM.png';
 
 const TABS = [
   { to: '/admin', label: 'Live Map' },
@@ -32,7 +35,7 @@ export default function AdminLayout() {
       <header className="sticky top-0 z-[1100] border-b border-white/5 bg-background/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 md:px-6">
           <div className="flex items-center gap-3">
-            <div className="grid h-9 place-items-center rounded-xl bg-primary px-2 font-display text-[11px] font-black text-white">NORA</div>
+            <Image src={LOGO} alt="NORA" className="h-9 w-9 rounded-xl" />
             <div className="leading-tight">
               <div className="font-display text-[15px] font-extrabold">Transportation Office</div>
               <div className="text-[11px] text-muted-foreground">North Andover Route Assistant</div>

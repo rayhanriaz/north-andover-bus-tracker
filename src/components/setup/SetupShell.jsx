@@ -1,6 +1,9 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft } from 'lucide-react';
+import { Image } from '@/components/ui/image';
+
+const LOGO = 'https://media.base44.com/images/public/6ab5dcbfe866793c518dcd76/698c2878e_ChatGPTImageSep27202612_02_39PM.png';
 
 export default function SetupShell({ step, total, title, subtitle, onBack, children }) {
   return (
@@ -12,7 +15,7 @@ export default function SetupShell({ step, total, title, subtitle, onBack, child
               <ChevronLeft className="h-5 w-5" />
             </button>
           ) : (
-            <div className="grid h-9 place-items-center rounded-xl bg-primary px-2 font-display text-[11px] font-black text-white">NORA</div>
+            <Image src={LOGO} alt="NORA" className="h-9 w-9 rounded-xl" />
           )}
           <div className="flex flex-1 gap-1.5">
             {Array.from({ length: total }).map((_, i) => (
