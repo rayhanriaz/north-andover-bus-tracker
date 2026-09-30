@@ -67,7 +67,7 @@ export default function RouteEditor({ route, onSaved, onDelete }) {
           ))}
         </div>
         <div className="mt-3 flex gap-2">
-          <Input value={addr} onChange={(e) => setAddr(e.target.value)} placeholder="Add stop by address, e.g. 50 Main Street" className="h-10 rounded-xl" />
+          <Input value={addr} onChange={(e) => setAddr(e.target.value)} placeholder="Add stop by address or intersection, e.g. 50 Main Street or Bonny Ln & Great Pond Rd" className="h-10 rounded-xl" />
           <Button variant="secondary" disabled={!addr.trim() || !!busy} onClick={addStop} className="h-10 rounded-xl">{busy === 'add' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Add</Button>
         </div>
       </div>

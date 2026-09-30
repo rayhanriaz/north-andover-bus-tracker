@@ -32,8 +32,36 @@ export async function buildRouteGeometry(stops) {
   };
 }
 
+const OVERPASS = 'https://overpass-api.de/api/interpreter';
+const ABBR = { ln: 'Lane', rd: 'Road', dr: 'Drive', st: 'Street', ave: 'Avenue', blvd: 'Boulevard', pkwy: 'Parkway', ct: 'Court', pl: 'Place', ter: 'Terrace', tpke: 'Turnpike', hwy: 'Highway', sq: 'Square', cir: 'Circle' };
+
+// Expand the trailing road abbreviation (Ln -> Lane, Rd -> Road) so OSM name matching succeeds.
+function expandRoad(name) {
+  const parts = name.trim().split(/\s+/);
+  const last = parts[parts.length - 1].toLowerCase().replace(/\.$/, '');
+  if (ABBR[last]) parts[parts.length - 1] = ABBR[last];
+  return parts.join(' ');
+}
+
+// Resolve a road intersection ("Bonny Ln & Great Pond Rd") to its actual shared node via Overpass.
+export async function geocodeIntersection(a, b) {
+  const esc = (s) => expandRoad(s).replace(/[.*+?^${}()|[\]\\"]/g, '\\$&');
+  const q = `[out:json][timeout:25];area["name"="North Andover"]->.a;way["highway"]["name"~"${esc(a)}",i](area.a)->.w1;way["highway"]["name"~"${esc(b)}",i](area.a)->.w2;node(w.w1)(w.w2);out 1;`;
+  const res = await fetch(OVERPASS, { method: 'POST', body: 'data=' + encodeURIComponent(q) }).catch(() => null);
+  if (!res?.ok) return null;
+  const j = await res.json();
+  const n = j.elements?.[0];
+  return n ? { lat: +n.lat, lng: +n.lon } : null;
+}
+
 export async function geocodeAddress(text) {
-  const q = /andover/i.test(text) ? text : `${text}, North Andover, MA`;
+  const t = text.trim();
+  const m = t.match(/^(.+?)\s*(?:&| and )\s*(.+)$/i);
+  if (m) {
+    const hit = await geocodeIntersection(m[1], m[2]);
+    if (hit) return hit;
+  }
+  const q = /andover/i.test(t) ? t : `${t}, North Andover, MA`;
   const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q=${encodeURIComponent(q)}`).catch(() => null);
   if (!res?.ok) return null;
   const j = await res.json();
