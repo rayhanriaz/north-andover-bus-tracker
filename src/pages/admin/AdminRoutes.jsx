@@ -26,6 +26,12 @@ export default function AdminRoutes() {
     setSelId(r.id);
   };
 
+  const remove = async (route) => {
+    await base44.entities.Route.delete(route.id);
+    await qc.invalidateQueries({ queryKey: ['routes'] });
+    setSelId(null);
+  };
+
   return (
     <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
       <div className="space-y-2">
@@ -43,7 +49,7 @@ export default function AdminRoutes() {
           </button>
         ))}
       </div>
-      {sel && <RouteEditor route={sel} onSaved={() => qc.invalidateQueries({ queryKey: ['routes'] })} />}
+      {sel && <RouteEditor route={sel} onSaved={() => qc.invalidateQueries({ queryKey: ['routes'] })} onDelete={remove} />}
     </div>
   );
 }

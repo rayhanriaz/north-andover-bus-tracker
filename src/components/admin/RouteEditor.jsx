@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Loader2, Plus } from 'lucide-react';
+import { Loader2, Plus, Trash2 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,7 +12,7 @@ import StopRow from './StopRow';
 
 const shape = (stops) => JSON.stringify(stops.map((s) => [s.id, s.lat, s.lng]));
 
-export default function RouteEditor({ route, onSaved }) {
+export default function RouteEditor({ route, onSaved, onDelete }) {
   const [f, setF] = useState(route);
   const [addr, setAddr] = useState('');
   const [busy, setBusy] = useState('');
@@ -73,6 +73,11 @@ export default function RouteEditor({ route, onSaved }) {
       </div>
       {error && <p className="text-sm text-primary">{error}</p>}
       <Button disabled={!!busy} onClick={save} className="h-12 w-full rounded-2xl font-bold">{busy === 'save' && <Loader2 className="h-4 w-4 animate-spin" />} Save route</Button>
+      {onDelete && (
+        <Button variant="ghost" onClick={() => { if (window.confirm(`Delete "${route.name}"? This can't be undone.`)) onDelete(route); }} className="h-10 w-full rounded-2xl text-muted-foreground hover:text-primary">
+          <Trash2 className="h-4 w-4" /> Delete route
+        </Button>
+      )}
       <p className="text-center text-[11px] text-muted-foreground">When stops are added, removed or reordered, the official road geometry and scheduled times are rebuilt from real road data.</p>
     </section>
   );
