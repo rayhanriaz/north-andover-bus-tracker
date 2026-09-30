@@ -4,6 +4,7 @@ import useTransitData from '@/hooks/useTransitData';
 import useNow from '@/hooks/useNow';
 import useReroutes from '@/hooks/useReroutes';
 import { trackBus } from '@/lib/transit/tracking';
+import { activeRouteForBus } from '@/lib/transit/routeSelect';
 import PageLoader from '@/components/transit/PageLoader';
 import FleetMap from '@/components/admin/FleetMap';
 import FleetBusCard from '@/components/admin/FleetBusCard';
@@ -15,8 +16,8 @@ export default function AdminLiveMap() {
   const today = format(now, 'yyyy-MM-dd');
 
   const base = data.buses
-    .filter((b) => b.active !== false && b.current_route_id)
-    .map((b) => ({ bus: b, route: data.routes.find((r) => r.id === b.current_route_id) }))
+    .filter((b) => b.active !== false)
+    .map((b) => ({ bus: b, route: activeRouteForBus(data.routes, b.bus_number, now) }))
     .filter((i) => i.route?.path?.length);
   const first = base.map((i) => ({ ...i, track: trackBus(i.bus, i.route, now, null) }));
   const reroutes = useReroutes(first.map((i) => ({ key: i.bus.bus_number, offRoute: i.track.offRoute, pos: i.track.vehicle?.pos, target: i.track.nextStop })));

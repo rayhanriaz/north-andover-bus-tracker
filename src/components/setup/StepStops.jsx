@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { suggestStop } from '@/lib/transit/format';
+import { amRouteForBus } from '@/lib/transit/routeSelect';
 import StopPicker from './StopPicker';
 import NextButton from './NextButton';
 
 export default function StepStops({ kids, setKids, routes, geo, onNext }) {
   const [confirmed, setConfirmed] = useState({});
-  const routeOf = (k) => routes.find((r) => String(r.home_bus_number) === String(k.busNumber));
+  const routeOf = (k) => amRouteForBus(routes, k.busNumber);
 
   useEffect(() => {
     setKids(kids.map((k) => (k.stopId ? k : { ...k, stopId: suggestStop(routeOf(k), geo)?.id })));

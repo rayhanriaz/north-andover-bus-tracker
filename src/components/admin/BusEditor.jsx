@@ -7,8 +7,9 @@ import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import Field from './Field';
+import { routesForBus } from '@/lib/transit/routeSelect';
 
-const EMPTY = { bus_number: '', active: true, is_demo: true, data_source: 'demo', current_route_id: 'none', sim_scenario: 'normal', sim_delay_min: 0, notes: '' };
+const EMPTY = { bus_number: '', active: true, is_demo: true, data_source: 'demo', sim_scenario: 'normal', sim_delay_min: 0, notes: '' };
 
 function Pick({ value, onChange, options }) {
   return (
@@ -22,12 +23,12 @@ function Pick({ value, onChange, options }) {
 export default function BusEditor({ bus, open, onOpenChange, routes, onSaved }) {
   const [f, setF] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
-  useEffect(() => { if (open) setF(bus ? { ...EMPTY, ...bus, current_route_id: bus.current_route_id || 'none' } : EMPTY); }, [open, bus]);
+  useEffect(() => { if (open) setF(bus ? { ...EMPTY, ...bus } : EMPTY); }, [open, bus]);
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
 
   const save = async () => {
     setSaving(true);
-    const payload = { bus_number: f.bus_number.trim(), active: f.active, is_demo: f.data_source === 'demo', data_source: f.data_source, current_route_id: f.current_route_id === 'none' ? '' : f.current_route_id, sim_scenario: f.sim_scenario, sim_delay_min: Number(f.sim_delay_min) || 0, notes: f.notes };
+    const payload = { bus_number: f.bus_number.trim(), active: f.active, is_demo: f.data_source === 'demo', data_source: f.data_source, sim_scenario: f.sim_scenario, sim_delay_min: Number(f.sim_delay_min) || 0, notes: f.notes };
     if (bus) await base44.entities.Bus.update(bus.id, payload);
     else await base44.entities.Bus.create(payload);
     setSaving(false);
@@ -41,7 +42,7 @@ export default function BusEditor({ bus, open, onOpenChange, routes, onSaved }) 
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Bus number"><Input value={f.bus_number} onChange={(e) => set('bus_number', e.target.value)} className="h-11 rounded-xl" /></Field>
           <Field label="Status"><label className="flex h-11 items-center justify-between rounded-xl bg-white/5 px-3 text-sm">{f.active ? 'Active' : 'Inactive'}<Switch checked={f.active} onCheckedChange={(v) => set('active', v)} /></label></Field>
-          <Field label="Current route" className="sm:col-span-2"><Pick value={f.current_route_id} onChange={(v) => set('current_route_id', v)} options={[['none', 'Not assigned'], ...routes.map((r) => [r.id, r.name])]} /></Field>
+          <Field label="Routes (assigned on Routes page)" className="sm:col-span-2"><div className="flex min-h-11 items-center rounded-xl bg-white/5 px-3 text-xs text-muted-foreground">{routesForBus(routes, f.bus_number).length ? routesForBus(routes, f.bus_number).map((r) => `${(r.shift || 'am').toUpperCase()}: ${r.name}`).join('  ·  ') : 'Not assigned to any route yet'}</div></Field>
           <Field label="GPS connection"><Pick value={f.data_source} onChange={(v) => set('data_source', v)} options={[['demo', 'Simulated (demo)'], ['live', 'Live GPS tracker']]} /></Field>
           {f.data_source === 'demo' ? (
             <Field label="Demo scenario"><Pick value={f.sim_scenario} onChange={(v) => set('sim_scenario', v)} options={[['normal', 'Normal'], ['delayed', 'Delayed'], ['stale_gps', 'Stale GPS'], ['deviation', 'Wrong road']]} /></Field>

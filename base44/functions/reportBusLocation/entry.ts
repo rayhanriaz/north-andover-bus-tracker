@@ -49,12 +49,15 @@ export default async function(req) {
         }
       }
       let speedLimit = DEFAULT_SPEED_LIMIT_MPH;
-      if (bus.current_route_id) {
-        try {
-          const route = await base44.asServiceRole.entities.Route.get(bus.current_route_id);
-          if (route && typeof route.speed_limit_mph === 'number') speedLimit = route.speed_limit_mph;
-        } catch { /* use default */ }
-      }
+      try {
+        const rs = await base44.asServiceRole.entities.Route.filter({ home_bus_number: bus.bus_number });
+        let route = rs[0];
+        if (rs.length > 1) {
+          const want = new Date().getHours() < 12 ? 'am' : 'pm';
+          route = rs.find((r) => (r.shift || 'am') === want) || rs[0];
+        }
+        if (route && typeof route.speed_limit_mph === 'number') speedLimit = route.speed_limit_mph;
+      } catch { /* use default */ }
       if (speedMph != null && speedMph > speedLimit + SPEEDING_OVER_LIMIT) {
         const recent = await base44.asServiceRole.entities.SpeedAlert.filter({ bus_number }, { sort: '-created_date', limit: 1 });
         const lastMs = recent[0]?.created_date ? new Date(recent[0].created_date).getTime() : 0;

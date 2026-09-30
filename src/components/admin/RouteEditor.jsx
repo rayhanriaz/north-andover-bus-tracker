@@ -4,6 +4,7 @@ import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { buildRouteGeometry, geocodeAddress } from '@/lib/transit/osrm';
 import { uid } from '@/lib/transit/format';
 import Field from './Field';
@@ -41,7 +42,7 @@ export default function RouteEditor({ route, onSaved }) {
       if (geom.err) { setBusy(''); return setError(geom.err); }
     }
     await base44.entities.Route.update(route.id, {
-      name: f.name, home_bus_number: f.home_bus_number, start_time: f.start_time, change_notice: f.change_notice || '', change_effective_date: f.change_effective_date || undefined,
+      name: f.name, home_bus_number: f.home_bus_number, shift: f.shift || 'am', start_time: f.start_time, change_notice: f.change_notice || '', change_effective_date: f.change_effective_date || undefined,
       stops: geom.stops || stops, ...(geom.path ? { path: geom.path, total_sec: geom.total_sec } : {}),
     });
     setBusy('');
@@ -53,6 +54,7 @@ export default function RouteEditor({ route, onSaved }) {
       <div className="grid gap-4 sm:grid-cols-3">
         <Field label="Route name" className="sm:col-span-3"><Input value={f.name} onChange={(e) => set('name', e.target.value)} className="h-11 rounded-xl" /></Field>
         <Field label="Assigned bus"><Input value={f.home_bus_number} onChange={(e) => set('home_bus_number', e.target.value)} className="h-11 rounded-xl" /></Field>
+        <Field label="Run (AM/PM)"><Select value={f.shift || 'am'} onValueChange={(v) => set('shift', v)}><SelectTrigger className="h-11 rounded-xl"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="am">AM (morning)</SelectItem><SelectItem value="pm">PM (afternoon)</SelectItem></SelectContent></Select></Field>
         <Field label="Start time (live data)"><Input type="time" value={f.start_time || ''} onChange={(e) => set('start_time', e.target.value)} className="h-11 rounded-xl" /></Field>
         <Field label="Change effective"><Input type="date" value={f.change_effective_date || ''} onChange={(e) => set('change_effective_date', e.target.value)} className="h-11 rounded-xl" /></Field>
         <Field label="Route change notice to parents (leave empty if none)" className="sm:col-span-3"><Textarea rows={2} value={f.change_notice || ''} onChange={(e) => set('change_notice', e.target.value)} className="rounded-xl" /></Field>

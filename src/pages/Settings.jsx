@@ -4,6 +4,7 @@ import { Plus, Pencil, Trash2, Shield, RotateCcw, MapPin, Bus, Bell, BellOff } f
 import { Button } from '@/components/ui/button';
 import { useParent } from '@/lib/transit/ParentContext';
 import { clearProfile } from '@/lib/transit/storage';
+import { amRouteForBus } from '@/lib/transit/routeSelect';
 import ChildEditor from '@/components/settings/ChildEditor';
 import AddressCard from '@/components/settings/AddressCard';
 import DemoScenarios from '@/components/settings/DemoScenarios';
@@ -12,7 +13,7 @@ export default function Settings() {
   const { profile, update, data } = useParent();
   const [editing, setEditing] = useState(null); // child object, 'new', or null
   const kids = profile.children;
-  const stopName = (k) => data.routes.find((r) => String(r.home_bus_number) === String(k.busNumber))?.stops.find((s) => s.id === k.stopId)?.name;
+  const stopName = (k) => amRouteForBus(data.routes, k.busNumber)?.stops.find((s) => s.id === k.stopId)?.name;
 
   const saveChild = (c) => {
     const exists = kids.some((k) => k.id === c.id);

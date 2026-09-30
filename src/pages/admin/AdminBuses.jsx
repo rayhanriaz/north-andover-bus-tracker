@@ -13,7 +13,11 @@ export default function AdminBuses() {
   const [edit, setEdit] = useState(null); // bus | 'new' | null
   if (!data.ready) return <PageLoader />;
   const buses = [...data.buses].sort((a, b) => Number(a.bus_number) - Number(b.bus_number));
-  const routeName = (id) => data.routes.find((r) => r.id === id)?.name || 'Not assigned';
+  const routeLines = (b) => {
+    const rs = data.routes.filter((r) => String(r.home_bus_number) === String(b.bus_number));
+    if (!rs.length) return 'Not assigned';
+    return rs.map((r) => `${(r.shift || 'am').toUpperCase()}: ${r.name}`).join('  ·  ');
+  };
   const refresh = () => { qc.invalidateQueries({ queryKey: ['buses'] }); setEdit(null); };
   const remove = async (b) => { await base44.entities.Bus.delete(b.id); qc.invalidateQueries({ queryKey: ['buses'] }); };
 
@@ -31,7 +35,7 @@ export default function AdminBuses() {
               <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${b.active !== false ? 'bg-emerald-400/15 text-emerald-300' : 'bg-white/10 text-muted-foreground'}`}>{b.active !== false ? 'ACTIVE' : 'INACTIVE'}</span>
             </div>
             <div className="mt-2 space-y-0.5 text-xs text-muted-foreground">
-              <div>Route: <span className="text-white">{routeName(b.current_route_id)}</span></div>
+              <div>Routes: <span className="text-white">{routeLines(b)}</span></div>
               <div>GPS: <span className="text-white">{b.data_source === 'live' ? 'Live tracker' : `Simulated · ${b.sim_scenario || 'normal'}`}</span></div>
               {b.notes && <div>{b.notes}</div>}
             </div>

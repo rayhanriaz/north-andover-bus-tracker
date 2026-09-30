@@ -1,13 +1,14 @@
 import React from 'react';
 import { Bus, MapPin } from 'lucide-react';
 import NextButton from './NextButton';
+import { amRouteForBus } from '@/lib/transit/routeSelect';
 
 export default function StepConfirm({ kids, routes, onStart }) {
   return (
     <>
       <div className="space-y-3">
         {kids.map((k) => {
-          const route = routes.find((r) => String(r.home_bus_number) === String(k.busNumber));
+          const route = amRouteForBus(routes, k.busNumber);
           const stop = route?.stops.find((s) => s.id === k.stopId);
           return (
             <div key={k.id} className="rounded-3xl border border-white/10 bg-card p-5">

@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { busNumbers, suggestStop, uid } from '@/lib/transit/format';
+import { amRouteForBus } from '@/lib/transit/routeSelect';
 
 export default function ChildEditor({ open, onOpenChange, initial, routes, geo, onSave }) {
   const [name, setName] = useState('');
@@ -14,7 +15,7 @@ export default function ChildEditor({ open, onOpenChange, initial, routes, geo, 
     if (open) { setName(initial?.name || ''); setBus(initial?.busNumber || ''); setStopId(initial?.stopId || ''); }
   }, [open, initial]);
 
-  const routeOf = (b) => routes.find((r) => String(r.home_bus_number) === String(b));
+  const routeOf = (b) => amRouteForBus(routes, b);
   const route = routeOf(bus);
   const suggested = suggestStop(route, geo);
   const changeBus = (b) => { setBus(b); const r = routeOf(b); setStopId((suggestStop(r, geo) || r?.stops[0])?.id || ''); };

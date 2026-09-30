@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { busNumbers } from '@/lib/transit/format';
+import { amRouteForBus } from '@/lib/transit/routeSelect';
 import Field from './Field';
 
 const today = () => format(new Date(), 'yyyy-MM-dd');
@@ -27,7 +28,7 @@ export default function SubstitutionForm({ buses, routes, onPublished }) {
   const [f, setF] = useState(init);
   const [saving, setSaving] = useState(false);
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
-  const route = routes.find((r) => String(r.home_bus_number) === f.original_bus_number);
+  const route = amRouteForBus(routes, f.original_bus_number);
   const stops = (route?.stops || []).filter((s) => !s.is_school).map((s) => [s.id, s.name]);
   const seqs = (route?.stops || []).filter((s) => !s.is_school).map((s) => [s.seq, `${s.seq}. ${s.name}`]);
   const replacement = buses.find((b) => b.bus_number === f.replacement_bus_number);

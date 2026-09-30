@@ -1,6 +1,7 @@
 import { format } from 'date-fns';
 import { nearestOnPath, dist } from './geo';
 import { vehicleState, scheduleBase } from './simulate';
+import { activeRouteForBus } from './routeSelect';
 
 export const OFF_ROUTE_M = 75; // ignore GPS noise below this distance from the official route
 export const STALE_MS = 3 * 60 * 1000;
@@ -46,7 +47,7 @@ export function trackBus(bus, route, now, focusStop, reroute) {
 }
 
 export function trackChild(child, data, now, reroutes = {}) {
-  const route = data.routes.find((r) => String(r.home_bus_number) === String(child.busNumber));
+  const route = activeRouteForBus(data.routes, child.busNumber, now);
   if (!route || !route.path?.length) return { child, missing: true };
   const homeStop = route.stops.find((s) => s.id === child.stopId) || route.stops[0];
   const sub = findSubstitution(data.subs, child.busNumber, homeStop.seq, now);
