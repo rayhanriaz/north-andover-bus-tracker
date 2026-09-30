@@ -9,6 +9,15 @@
       "type": "string",
       "description": "Bus normally assigned to this route"
     },
+    "shift": {
+      "type": "string",
+      "enum": [
+        "am",
+        "pm"
+      ],
+      "default": "am",
+      "description": "Which run this route serves (AM or PM); the active route for a bus is chosen by time of day"
+    },
     "is_demo": {
       "type": "boolean",
       "default": true
