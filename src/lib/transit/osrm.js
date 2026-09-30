@@ -32,8 +32,30 @@ export async function buildRouteGeometry(stops) {
   };
 }
 
-const OVERPASS = 'https://overpass-api.de/api/interpreter';
+const OVERPASS_HOSTS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://overpass.osm.ch/api/interpreter',
+];
 const ABBR = { ln: 'Lane', rd: 'Road', dr: 'Drive', st: 'Street', ave: 'Avenue', blvd: 'Boulevard', pkwy: 'Parkway', ct: 'Court', pl: 'Place', ter: 'Terrace', tpke: 'Turnpike', hwy: 'Highway', sq: 'Square', cir: 'Circle' };
+const AREA = 'area["name"="North Andover"]->.a;';
+
+// Run an Overpass QL query against several mirrors, returning the elements (or null if every mirror failed).
+async function overpass(query) {
+  const body = 'data=' + encodeURIComponent(`[out:json][timeout:25];${AREA}${query}`);
+  for (const host of OVERPASS_HOSTS) {
+    const res = await fetch(host, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body }).catch(() => null);
+    if (!res?.ok) continue;
+    const j = await res.json().catch(() => null);
+    if (!j) continue;
+    const els = j.elements || [];
+    if (els.length) return els;
+    // Empty result: if the mirror reported a timeout/busy, try the next one instead of treating it as "no match".
+    if (/timeout|busy|too many|rate limit/i.test(j.remark || '')) continue;
+    return els;
+  }
+  return null;
+}
 
 // Expand the trailing road abbreviation (Ln -> Lane, Rd -> Road) so OSM name matching succeeds.
 function expandRoad(name) {
@@ -42,16 +64,57 @@ function expandRoad(name) {
   if (ABBR[last]) parts[parts.length - 1] = ABBR[last];
   return parts.join(' ');
 }
+const roadRegex = (s) => expandRoad(s).replace(/[.*+?^${}()|[\]\\"]/g, '\\$&');
 
-// Resolve a road intersection ("Bonny Ln & Great Pond Rd") to its actual shared node via Overpass.
-export async function geocodeIntersection(a, b) {
-  const esc = (s) => expandRoad(s).replace(/[.*+?^${}()|[\]\\"]/g, '\\$&');
-  const q = `[out:json][timeout:25];area["name"="North Andover"]->.a;way["highway"]["name"~"${esc(a)}",i](area.a)->.w1;way["highway"]["name"~"${esc(b)}",i](area.a)->.w2;node(w.w1)(w.w2);out 1;`;
-  const res = await fetch(OVERPASS, { method: 'POST', body: 'data=' + encodeURIComponent(q) }).catch(() => null);
+async function nominatimPoint(text) {
+  const q = /andover/i.test(text) ? text : `${text}, North Andover, MA`;
+  const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q=${encodeURIComponent(q)}`).catch(() => null);
   if (!res?.ok) return null;
   const j = await res.json();
-  const n = j.elements?.[0];
-  return n ? { lat: +n.lat, lng: +n.lon } : null;
+  return j[0] ? { lat: +j[0].lat, lng: +j[0].lon } : null;
+}
+
+// Geocode a landmark ("Brooks School Driveway"), dropping trailing words until Nominatim recognises it.
+async function landmarkPoint(text) {
+  let t = text.trim();
+  for (let i = 0; i < 3 && t; i++) {
+    const p = await nominatimPoint(t);
+    if (p) return p;
+    t = t.split(/\s+/).slice(0, -1).join(' ');
+  }
+  return null;
+}
+
+// Project a point onto the nearest node of a named road (used when a driveway/landmark isn't itself an OSM road).
+async function nearestRoadNode(road, lat, lng) {
+  const elems = await overpass(`way["highway"]["name"~"${roadRegex(road)}",i](area.a)->.w;node(around:400,${lat},${lng})(w.w);out;`);
+  if (!elems?.length) return null;
+  let best = null, bd = Infinity;
+  for (const n of elems) {
+    const d = (n.lat - lat) ** 2 + (n.lon - lng) ** 2;
+    if (d < bd) { bd = d; best = n; }
+  }
+  return best ? { lat: +best.lat, lng: +best.lon } : null;
+}
+
+// Resolve a road intersection ("Bonny Ln & Great Pond Rd") to its shared node, with a landmark fallback.
+export async function geocodeIntersection(a, b) {
+  const elems = await overpass(`way["highway"]["name"~"${roadRegex(a)}",i](area.a)->.w1;way["highway"]["name"~"${roadRegex(b)}",i](area.a)->.w2;node(w.w1)(w.w2);out 1;`);
+  if (elems && elems[0]) return { lat: +elems[0].lat, lng: +elems[0].lon };
+
+  // Fallback: one side is a landmark (e.g. a school) on an unnamed driveway — project it onto the named road.
+  const [wa, wb] = await Promise.all([
+    overpass(`way["highway"]["name"~"${roadRegex(a)}",i](area.a);out tags;`),
+    overpass(`way["highway"]["name"~"${roadRegex(b)}",i](area.a);out tags;`),
+  ]);
+  if (wa?.length && !wb?.length) {
+    const p = await landmarkPoint(b);
+    if (p) return await nearestRoadNode(a, p.lat, p.lng);
+  } else if (wb?.length && !wa?.length) {
+    const p = await landmarkPoint(a);
+    if (p) return await nearestRoadNode(b, p.lat, p.lng);
+  }
+  return null;
 }
 
 export async function geocodeAddress(text) {
@@ -61,9 +124,5 @@ export async function geocodeAddress(text) {
     const hit = await geocodeIntersection(m[1], m[2]);
     if (hit) return hit;
   }
-  const q = /andover/i.test(t) ? t : `${t}, North Andover, MA`;
-  const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q=${encodeURIComponent(q)}`).catch(() => null);
-  if (!res?.ok) return null;
-  const j = await res.json();
-  return j[0] ? { lat: +j[0].lat, lng: +j[0].lon } : null;
+  return await nominatimPoint(t);
 }
