@@ -76,7 +76,7 @@ export default function RouteEditor({ route, onSaved, onDelete }) {
         <div className="eyebrow mb-2">Stops · order and scheduled offset</div>
         <div className="space-y-1.5">
           {stops.map((s, i) => (
-            <StopRow key={s.id} stop={s} index={i} count={stops.length} onChange={(n) => setStops(stops.map((x) => (x.id === s.id ? n : x)))} onMove={(d) => move(i, d)} onRemove={() => setStops(stops.filter((x) => x.id !== s.id))} />
+            <StopRow key={s.id} stop={s} index={i} count={stops.length} startTime={f.start_time} onChange={(n) => setStops(stops.map((x) => (x.id === s.id ? n : x)))} onMove={(d) => move(i, d)} onRemove={() => setStops(stops.filter((x) => x.id !== s.id))} />
           ))}
         </div>
         <div className="mt-3 flex gap-2">
