@@ -26,6 +26,10 @@
       "type": "string",
       "description": "HH:mm departure time used for live data schedules"
     },
+    "end_time": {
+      "type": "string",
+      "description": "HH:mm expected arrival time; stop times are scaled so the route ends when it should"
+    },
     "stops": {
       "type": "array",
       "items": {

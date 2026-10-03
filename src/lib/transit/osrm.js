@@ -126,3 +126,46 @@ export async function geocodeAddress(text) {
   }
   return await nominatimPoint(t);
 }
+
+// Expected total route duration (seconds) from HH:mm start/end. 0 if either is missing.
+export function expectedTotalSec(startTime, endTime) {
+  if (!startTime || !endTime) return 0;
+  const [sh, sm] = startTime.split(':').map(Number);
+  const [eh, em] = endTime.split(':').map(Number);
+  let secs = (eh * 3600 + em * 60) - (sh * 3600 + sm * 60);
+  if (secs <= 0) secs += 24 * 3600;
+  return secs;
+}
+
+// Rescale a built route's timeline (path times + stop offsets + total) to an expected total duration,
+// so the schedule ends exactly at the route's end_time instead of the generic OSRM estimate.
+export function scaleTimeline(geom, expectedSec) {
+  if (!geom?.total_sec || expectedSec <= 0) return geom;
+  const k = expectedSec / geom.total_sec;
+  return {
+    ...geom,
+    total_sec: Math.round(expectedSec),
+    path: geom.path.map((p) => [p[0], p[1], Math.round(p[2] * k)]),
+    stops: geom.stops.map((s) => ({ ...s, t: Math.round((s.t || 0) * k) })),
+  };
+}
+
+// For a numberless road name, find where it meets the existing route path: the node of that road
+// closest to the path. This gives the "most logical intersection" for the route, so stop times are accurate.
+export async function snapRoadToPath(road, path) {
+  if (!path?.length) return null;
+  const step = Math.max(1, Math.ceil(path.length / 60));
+  const pts = path.filter((_, i) => i % step === 0).map((p) => `${p[0]},${p[1]}`).join(',');
+  const elems = await overpass(`way["highway"]["name"~"${roadRegex(road)}",i](area.a)->.w;node(around:120,${pts})(w.w);out;`);
+  if (!elems?.length) return null;
+  let best = null, bd = Infinity;
+  for (const n of elems) {
+    let nd = Infinity;
+    for (const p of path) {
+      const d = (n.lat - p[0]) ** 2 + (n.lon - p[1]) ** 2;
+      if (d < nd) nd = d;
+    }
+    if (nd < bd) { bd = nd; best = n; }
+  }
+  return best ? { lat: +best.lat, lng: +best.lon } : null;
+}

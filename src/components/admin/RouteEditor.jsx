@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { buildRouteGeometry, geocodeAddress } from '@/lib/transit/osrm';
+import { buildRouteGeometry, geocodeAddress, scaleTimeline, snapRoadToPath, expectedTotalSec } from '@/lib/transit/osrm';
 import { uid } from '@/lib/transit/format';
 import Field from './Field';
 import StopRow from './StopRow';
@@ -25,11 +25,18 @@ export default function RouteEditor({ route, onSaved, onDelete }) {
 
   const addStop = async () => {
     setBusy('add'); setError('');
-    const geo = await geocodeAddress(addr.trim());
+    const text = addr.trim();
+    let geo = null;
+    const hasNumber = /^\s*\d+\b/.test(text);
+    const path = f.path?.length ? f.path : route.path;
+    if (!hasNumber && !/\s(&| and )\s/i.test(text) && path?.length) {
+      geo = await snapRoadToPath(text, path).catch(() => null);
+    }
+    if (!geo) geo = await geocodeAddress(text);
     setBusy('');
     if (!geo) return setError("Couldn't find that address in North Andover.");
     const s = [...stops];
-    s.splice(Math.max(0, s.length - 1), 0, { id: uid(), name: addr.trim(), lat: geo.lat, lng: geo.lng });
+    s.splice(Math.max(0, s.length - 1), 0, { id: uid(), name: text, lat: geo.lat, lng: geo.lng });
     setStops(s); setAddr('');
   };
 
@@ -41,8 +48,13 @@ export default function RouteEditor({ route, onSaved, onDelete }) {
       geom = await buildRouteGeometry(stops).catch((e) => ({ err: e.message }));
       if (geom.err) { setBusy(''); return setError(geom.err); }
     }
+    const expectedSec = expectedTotalSec(f.start_time, f.end_time);
+    if (expectedSec > 0) {
+      const base = geom.path ? geom : (route.path?.length ? { path: route.path, stops: route.stops, total_sec: route.total_sec } : null);
+      if (base?.path?.length) geom = scaleTimeline(base, expectedSec);
+    }
     await base44.entities.Route.update(route.id, {
-      name: f.name, home_bus_number: f.home_bus_number, shift: f.shift || 'am', start_time: f.start_time, change_notice: f.change_notice || '', change_effective_date: f.change_effective_date || undefined,
+      name: f.name, home_bus_number: f.home_bus_number, shift: f.shift || 'am', start_time: f.start_time, end_time: f.end_time || undefined, change_notice: f.change_notice || '', change_effective_date: f.change_effective_date || undefined,
       stops: geom.stops || stops, ...(geom.path ? { path: geom.path, total_sec: geom.total_sec } : {}),
     });
     setBusy('');
@@ -56,6 +68,7 @@ export default function RouteEditor({ route, onSaved, onDelete }) {
         <Field label="Assigned bus"><Input value={f.home_bus_number} onChange={(e) => set('home_bus_number', e.target.value)} className="h-11 rounded-xl" /></Field>
         <Field label="Run (AM/PM)"><Select value={f.shift || 'am'} onValueChange={(v) => set('shift', v)}><SelectTrigger className="h-11 rounded-xl"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="am">AM (morning)</SelectItem><SelectItem value="pm">PM (afternoon)</SelectItem></SelectContent></Select></Field>
         <Field label="Start time (live data)"><Input type="time" value={f.start_time || ''} onChange={(e) => set('start_time', e.target.value)} className="h-11 rounded-xl" /></Field>
+        <Field label="Expected end time"><Input type="time" value={f.end_time || ''} onChange={(e) => set('end_time', e.target.value)} className="h-11 rounded-xl" /></Field>
         <Field label="Change effective"><Input type="date" value={f.change_effective_date || ''} onChange={(e) => set('change_effective_date', e.target.value)} className="h-11 rounded-xl" /></Field>
         <Field label="Route change notice to parents (leave empty if none)" className="sm:col-span-3"><Textarea rows={2} value={f.change_notice || ''} onChange={(e) => set('change_notice', e.target.value)} className="rounded-xl" /></Field>
       </div>
@@ -67,7 +80,7 @@ export default function RouteEditor({ route, onSaved, onDelete }) {
           ))}
         </div>
         <div className="mt-3 flex gap-2">
-          <Input value={addr} onChange={(e) => setAddr(e.target.value)} placeholder="Add stop by address or intersection, e.g. 50 Main Street or Bonny Ln & Great Pond Rd" className="h-10 rounded-xl" />
+          <Input value={addr} onChange={(e) => setAddr(e.target.value)} placeholder="Add stop by address or intersection, e.g. 50 Main Street or Bonny Ln" className="h-10 rounded-xl" />
           <Button variant="secondary" disabled={!addr.trim() || !!busy} onClick={addStop} className="h-10 rounded-xl">{busy === 'add' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Add</Button>
         </div>
       </div>
