@@ -7,7 +7,6 @@ import { clearProfile } from '@/lib/transit/storage';
 import { amRouteForBus } from '@/lib/transit/routeSelect';
 import ChildEditor from '@/components/settings/ChildEditor';
 import AddressCard from '@/components/settings/AddressCard';
-import DemoScenarios from '@/components/settings/DemoScenarios';
 
 export default function Settings() {
   const { profile, update, data } = useParent();
@@ -66,9 +65,6 @@ export default function Settings() {
           </button>
         </div>
       </section>
-      {data.buses.some((b) => b.is_demo) && (
-        <DemoScenarios demoWeather={profile.prefs?.demoWeather} onToggleWeather={(v) => update({ ...profile, prefs: { ...profile.prefs, demoWeather: v } })} />
-      )}
       <div className="flex flex-col gap-2 sm:flex-row">
         <Button variant="secondary" className="h-12 flex-1 rounded-2xl" onClick={reset}><RotateCcw className="h-4 w-4" /> Start setup over</Button>
         <Button asChild variant="ghost" className="h-12 flex-1 rounded-2xl text-muted-foreground"><Link to="/admin"><Shield className="h-4 w-4" /> Transportation office</Link></Button>

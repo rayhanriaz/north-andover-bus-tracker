@@ -5,19 +5,32 @@ import { activeRouteForBus } from './routeSelect';
 
 export const OFF_ROUTE_M = 75; // ignore GPS noise below this distance from the official route
 export const STALE_MS = 3 * 60 * 1000;
+export const isServiceDay = (now = Date.now()) => {
+  const day = new Date(now).getDay(); // 0 = Sunday, 6 = Saturday
+  return day !== 0 && day !== 6;
+};
 export const roadName = (n) => (n || '').replace(/ near #.*$/, '').replace(/ \(.*\)$/, '');
 
-export function findSubstitution(subs, busNumber, stopSeq, now) {
+export function findSubstitution(subs, busNumber, now) {
   const today = format(now, 'yyyy-MM-dd');
   return subs.find((s) =>
     s.status !== 'cancelled' && String(s.original_bus_number) === String(busNumber) &&
-    s.start_date <= today && (!s.end_date || s.end_date >= today) &&
-    (s.from_stop_seq == null || stopSeq == null || stopSeq >= s.from_stop_seq) &&
-    (s.to_stop_seq == null || stopSeq == null || stopSeq <= s.to_stop_seq)
+    s.start_date <= today && (!s.end_date || s.end_date >= today)
   ) || null;
 }
 
 export function trackBus(bus, route, now, focusStop, reroute) {
+  if (!isServiceDay(now)) {
+    return {
+      bus, route, vehicle: null, stale: true, progress: 0, offRoute: false,
+      stops: route.stops.map((s) => ({ ...s, done: false })),
+      nextStop: null, focus: null, focusDone: false,
+      eta: null, etaFor: () => null, scheduled: null, estimated: null, delayMin: 0,
+      status: 'no_service', base: null,
+      locationLabel: 'No service on weekends',
+      reroute: null,
+    };
+  }
   const base = scheduleBase(route, bus, now);
   const v = bus && bus.active !== false ? vehicleState(bus, route, now) : null;
   const stale = !v || now - v.gpsTime > STALE_MS;
@@ -50,8 +63,8 @@ export function trackChild(child, data, now, reroutes = {}) {
   const route = activeRouteForBus(data.routes, child.busNumber, now);
   if (!route || !route.path?.length) return { child, missing: true };
   const homeStop = route.stops.find((s) => s.id === child.stopId) || route.stops[0];
-  const sub = findSubstitution(data.subs, child.busNumber, homeStop.seq, now);
-  const childStop = (sub?.stops_changed && route.stops.find((s) => s.id === sub.new_stop_id)) || homeStop;
+  const sub = findSubstitution(data.subs, child.busNumber, now);
+  const childStop = homeStop;
   const busNumber = sub ? String(sub.replacement_bus_number) : String(child.busNumber);
   const bus = data.buses.find((b) => String(b.bus_number) === busNumber);
   return { child, sub, homeStop, childStop, busNumber, ...trackBus(bus, route, now, childStop, reroutes[busNumber]) };

@@ -8,13 +8,10 @@ export function buildAlerts(tracks, weather, announcements = []) {
     const n = t.child.name;
     const key = t.child.id;
     if (t.sub) {
-      const changed = t.sub.stops_changed || t.sub.pickup_time_changed;
       out.push({
         id: `sub-${key}`, type: 'substitution', severity: 'high', child: t,
-        title: changed ? 'Transportation Update' : 'Bus Substitution',
-        body: changed
-          ? `${n}'s Bus ${t.sub.original_bus_number} has been replaced by Bus ${t.sub.replacement_bus_number}, with changes to ${[t.sub.stops_changed && 'the stop', t.sub.pickup_time_changed && 'pickup time'].filter(Boolean).join(' and ')}.`
-          : `${n}'s normal Bus ${t.sub.original_bus_number} has been replaced by Bus ${t.sub.replacement_bus_number} ${SUB_KIND[t.sub.kind] || 'today'}.`,
+        title: 'Bus Substitution',
+        body: `${n}'s normal Bus ${t.sub.original_bus_number} has been replaced by Bus ${t.sub.replacement_bus_number} ${SUB_KIND[t.sub.kind] || 'today'}.`,
       });
     }
     if (t.route.change_notice) out.push({ id: `rc-${key}`, type: 'route_change', severity: 'medium', child: t, title: 'Route Change', body: `${n}'s bus route has changed. ${t.route.change_notice}` });

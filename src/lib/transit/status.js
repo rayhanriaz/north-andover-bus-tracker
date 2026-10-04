@@ -5,6 +5,7 @@ export const STATUS = {
   delayed: { label: 'DELAYED', dot: 'bg-amber-400', cls: 'bg-amber-400/10 text-amber-300 ring-amber-400/30' },
   significant: { label: 'SIGNIFICANTLY DELAYED', dot: 'bg-red-500', cls: 'bg-red-500/15 text-red-400 ring-red-500/40' },
   unavailable: { label: 'LOCATION UNAVAILABLE', dot: 'bg-zinc-400', cls: 'bg-zinc-500/15 text-zinc-300 ring-zinc-500/30' },
+  no_service: { label: 'NO SERVICE', dot: 'bg-zinc-500', cls: 'bg-zinc-500/15 text-zinc-300 ring-zinc-500/30' },
   completed: { label: 'ROUTE COMPLETE', dot: 'bg-zinc-400', cls: 'bg-zinc-500/15 text-zinc-300 ring-zinc-500/30' },
   substitute: { label: 'SUBSTITUTE BUS', dot: 'bg-white', cls: 'bg-primary text-white ring-primary' },
   route_changed: { label: 'ROUTE CHANGED', dot: 'bg-primary', cls: 'bg-white/5 text-white ring-white/20' },
@@ -15,6 +16,7 @@ const plural = (m) => `${m} minute${m === 1 ? '' : 's'}`;
 
 export function headline(t) {
   const n = t.child.name;
+  if (t.status === 'no_service') return 'There is no bus service today.';
   if (t.status === 'unavailable') return `${n}'s bus location is temporarily unavailable.`;
   if (t.status === 'completed') return `${n}'s bus has completed its route.`;
   if (t.focusDone) return `${n}'s bus has already passed the stop.`;

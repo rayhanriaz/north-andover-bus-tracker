@@ -11,6 +11,16 @@
     "route_id": {
       "type": "string"
     },
+    "shift": {
+      "type": "string",
+      "enum": [
+        "am",
+        "pm",
+        "both"
+      ],
+      "default": "am",
+      "description": "Which run the substitution covers"
+    },
     "kind": {
       "type": "string",
       "enum": [
@@ -29,29 +39,6 @@
       "type": "string",
       "format": "date",
       "description": "Empty = permanent"
-    },
-    "from_stop_seq": {
-      "type": "number",
-      "description": "Optional: first stop covered (for split coverage)"
-    },
-    "to_stop_seq": {
-      "type": "number",
-      "description": "Optional: last stop covered"
-    },
-    "stops_changed": {
-      "type": "boolean",
-      "default": false
-    },
-    "new_stop_id": {
-      "type": "string"
-    },
-    "pickup_time_changed": {
-      "type": "boolean",
-      "default": false
-    },
-    "new_pickup_time": {
-      "type": "string",
-      "description": "e.g. 7:48 AM"
     },
     "message": {
       "type": "string"
