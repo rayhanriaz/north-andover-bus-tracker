@@ -1,9 +1,9 @@
 import React, { useMemo } from 'react';
 import { MapContainer, TileLayer, Polyline, CircleMarker, Marker, Tooltip } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
-import { TILES, ATTR, busIcon, schoolIcon, childIcon, stopStyle, MIDDLE_SCHOOL } from './mapIcons';
+import { TILES, ATTR, busIcon, schoolIcon, stopStyle, MIDDLE_SCHOOL } from './mapIcons';
 
-export default function BusMap({ track, childStopId, childLabel, interactive = true, padBottom = 36 }) {
+export default function BusMap({ track, childStopId, interactive = true, padBottom = 36 }) {
   const { route, vehicle: v, stops, nextStop } = track;
   const all = useMemo(() => route.path.map((p) => [p[0], p[1]]), [route]);
   const done = route.path.filter((p) => p[2] <= track.progress).map((p) => [p[0], p[1]]);
@@ -49,9 +49,7 @@ export default function BusMap({ track, childStopId, childLabel, interactive = t
         <Tooltip direction="top" offset={[0, -16]}>North Andover Middle School</Tooltip>
       </Marker>
       {childStop && (
-        <Marker position={[childStop.lat, childStop.lng]} icon={childIcon(childLabel)} zIndexOffset={500}>
-          <Tooltip direction="top" offset={[0, -44]}>Your stop · {childStop.name}</Tooltip>
-        </Marker>
+        <CircleMarker center={[childStop.lat, childStop.lng]} radius={7} pathOptions={{ color: '#e11d2e', fillColor: '#e11d2e', fillOpacity: 1, weight: 4 }} />
       )}
       {v && (
         <Marker position={v.pos} icon={icon} zIndexOffset={1000}>

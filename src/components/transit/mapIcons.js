@@ -17,10 +17,6 @@ export const MIDDLE_SCHOOL = [42.6924934, -71.1224139];
 export const schoolIcon = (label = 'NA') =>
   L.divIcon({ className: '', iconSize: [34, 34], iconAnchor: [17, 17], html: `<div class="school-pin">${label}</div>` });
 
-export const childIcon = (label) =>
-  L.divIcon({ className: '', iconSize: [40, 40], iconAnchor: [20, 48], html: `<div class="child-pin"><span>${label}</span></div>` });
-
-export const initialOf = (name) => ((name || '').trim()[0] || '•').toUpperCase().replace(/[^A-Z0-9]/, '•');
 
 export const stopStyle = (s, isNext) =>
   s.done

@@ -4,7 +4,6 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import PageLoader from '@/components/transit/PageLoader';
 import BusMap from '@/components/transit/BusMap';
 import RerouteLine from '@/components/transit/RerouteLine';
-import { initialOf } from '@/components/transit/mapIcons';
 import BusInfoCard from '@/components/map/BusInfoCard';
 import StopList from '@/components/map/StopList';
 import MapLegend from '@/components/map/MapLegend';
@@ -18,7 +17,7 @@ export default function LiveMap() {
   return (
     <div className="-mx-4 md:mx-auto md:max-w-5xl md:py-4">
       <div className="relative h-[calc(100dvh-8.75rem)] overflow-hidden md:h-[calc(100dvh-6rem)] md:rounded-3xl md:border md:border-white/10">
-        <BusMap track={t} childStopId={t.childStop.id} childLabel={initialOf(t.child.name)} padBottom={window.innerWidth < 768 ? 300 : 40} />
+        <BusMap track={t} childStopId={t.childStop.id} padBottom={window.innerWidth < 768 ? 300 : 40} />
         <div className="pointer-events-none absolute inset-x-0 top-0 z-[1000] space-y-2 p-3">
           {tracks.length > 1 && (
             <div className="pointer-events-auto flex gap-2 overflow-x-auto">
