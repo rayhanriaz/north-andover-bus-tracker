@@ -3,7 +3,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ChevronLeft } from 'lucide-react';
+import MobileSelect from '@/components/transit/MobileSelect';
 import { busNumbers, suggestStop, uid } from '@/lib/transit/format';
 import { amRouteForBus } from '@/lib/transit/routeSelect';
 
@@ -23,25 +24,20 @@ export default function ChildEditor({ open, onOpenChange, initial, routes, geo, 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="z-[1300] rounded-3xl border-white/10">
-        <DialogHeader><DialogTitle className="font-display text-2xl font-black">{initial ? 'Edit child' : 'Add child'}</DialogTitle></DialogHeader>
+        <DialogHeader className="relative">
+          <button type="button" onClick={() => onOpenChange(false)} aria-label="Close" className="absolute left-0 top-0 -m-2 rounded-full p-2 text-muted-foreground transition hover:bg-white/5"><ChevronLeft className="h-5 w-5" /></button>
+          <DialogTitle className="pl-6 text-center font-display text-2xl font-black">{initial ? 'Edit child' : 'Add child'}</DialogTitle>
+        </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-1.5"><Label>Child's name</Label><Input value={name} onChange={(e) => setName(e.target.value)} className="h-12 rounded-xl" /></div>
           <div className="space-y-1.5">
             <Label>Bus number</Label>
-            <Select value={bus} onValueChange={changeBus}>
-              <SelectTrigger className="h-12 rounded-xl"><SelectValue placeholder="Choose bus" /></SelectTrigger>
-              <SelectContent className="z-[1400]">{busNumbers(routes).map((n) => <SelectItem key={n} value={n}>Bus {n}</SelectItem>)}</SelectContent>
-            </Select>
+            <MobileSelect value={bus} onValueChange={changeBus} placeholder="Choose bus" triggerClassName="h-12 rounded-xl" options={busNumbers(routes).map((n) => ({ value: n, label: `Bus ${n}` }))} />
           </div>
           {route && (
             <div className="space-y-1.5">
               <Label>Bus stop</Label>
-              <Select value={stopId} onValueChange={setStopId}>
-                <SelectTrigger className="h-12 rounded-xl"><SelectValue placeholder="Choose stop" /></SelectTrigger>
-                <SelectContent className="z-[1400]">
-                  {route.stops.filter((s) => !s.is_school).map((s) => <SelectItem key={s.id} value={s.id}>{s.name}{s.id === suggested?.id ? ' (suggested)' : ''}</SelectItem>)}
-                </SelectContent>
-              </Select>
+              <MobileSelect value={stopId} onValueChange={setStopId} placeholder="Choose stop" triggerClassName="h-12 rounded-xl" options={route.stops.filter((s) => !s.is_school).map((s) => ({ value: s.id, label: `${s.name}${s.id === suggested?.id ? ' (suggested)' : ''}` }))} />
             </div>
           )}
         </div>

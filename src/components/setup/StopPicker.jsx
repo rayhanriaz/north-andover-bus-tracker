@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { MapPin, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import MobileSelect from '@/components/transit/MobileSelect';
 
 export default function StopPicker({ kid, route, suggested, confirmed, onChange, onConfirm }) {
   const [choosing, setChoosing] = useState(!suggested);
@@ -25,12 +25,13 @@ export default function StopPicker({ kid, route, suggested, confirmed, onChange,
       ) : (
         <div className="mt-4">
           {!suggested && <p className="mb-2 text-xs text-muted-foreground">We couldn't locate your address. Please choose the stop.</p>}
-          <Select value={kid.stopId || ''} onValueChange={onChange}>
-            <SelectTrigger className="h-12 rounded-xl border-white/10 bg-background"><SelectValue placeholder="Choose a stop" /></SelectTrigger>
-            <SelectContent>
-              {stops.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}{s.id === suggested?.id ? ' (suggested)' : ''}</SelectItem>)}
-            </SelectContent>
-          </Select>
+          <MobileSelect
+            value={kid.stopId || ''}
+            onValueChange={onChange}
+            placeholder="Choose a stop"
+            triggerClassName="h-12 rounded-xl border-white/10 bg-background"
+            options={stops.map((s) => ({ value: s.id, label: `${s.name}${s.id === suggested?.id ? ' (suggested)' : ''}` }))}
+          />
         </div>
       )}
       <div className="mt-4 flex gap-2">
