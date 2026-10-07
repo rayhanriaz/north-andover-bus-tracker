@@ -50,7 +50,7 @@ export default function AdminLayout() {
           </nav>
           <div className="ml-auto flex items-center gap-3">
             <DemoBadge />
-            <Link to="/" className="hidden items-center gap-1 text-xs text-muted-foreground hover:text-white sm:flex"><ArrowLeft className="h-3 w-3" /> Parent app</Link>
+            <Link to="/" className="flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-white"><ArrowLeft className="h-3.5 w-3.5" /> Parent app</Link>
           </div>
         </div>
       </header>

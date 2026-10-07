@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
+import { Link } from 'react-router-dom';
 import BusPicker from '@/components/drive/BusPicker';
 import SharePanel from '@/components/drive/SharePanel';
 import useLocationShare from '@/hooks/useLocationShare';
 import PageLoader from '@/components/transit/PageLoader';
 import DriverCodeGate from '@/components/drive/DriverCodeGate';
-import { Bus, ShieldAlert } from 'lucide-react';
+import { Bus, ShieldAlert, ArrowLeft } from 'lucide-react';
 
 const STORED_BUS = 'drive_bus_number';
 
@@ -35,6 +36,9 @@ export default function Drive() {
         <p className="mt-2 text-sm text-muted-foreground">
           This console is for bus drivers and transportation staff. Sign in with an authorized driver account to share your bus location.
         </p>
+        <Link to="/" className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+          <ArrowLeft className="h-4 w-4" /> Parent app
+        </Link>
       </div>
     );
   }
@@ -51,6 +55,9 @@ export default function Drive() {
           <h1 className="font-display text-2xl font-black leading-tight">Driver Console</h1>
           <p className="text-xs text-muted-foreground">Share your live location with parents</p>
         </div>
+        <Link to="/" className="ml-auto inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-white">
+          <ArrowLeft className="h-3.5 w-3.5" /> Parent app
+        </Link>
       </header>
 
       <div className="rounded-2xl border border-white/10 bg-card p-4 space-y-3">
