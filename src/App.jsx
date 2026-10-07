@@ -16,10 +16,8 @@ import ResetPassword from '@/pages/ResetPassword';
 import { ParentProvider } from '@/lib/transit/ParentContext';
 import ParentLayout from '@/components/layout/ParentLayout';
 import Setup from '@/pages/Setup';
-import Home from '@/pages/Home';
-import LiveMap from '@/pages/LiveMap';
-import Alerts from '@/pages/Alerts';
-import Settings from '@/pages/Settings';
+import RouteDetailsSheet from '@/components/map/RouteDetailsSheet';
+import EditChildRoute from '@/components/settings/EditChildRoute';
 import AdminLayout from '@/components/admin/AdminLayout';
 import AdminLiveMap from '@/pages/admin/AdminLiveMap';
 import AdminSubstitutions from '@/pages/admin/AdminSubstitutions';
@@ -27,6 +25,13 @@ import AdminBuses from '@/pages/admin/AdminBuses';
 import AdminRoutes from '@/pages/admin/AdminRoutes';
 import AdminNotify from '@/pages/admin/AdminNotify';
 import Drive from '@/pages/Drive';
+
+// All parent-app paths (tabs + their modal sub-routes) share one animation key so
+// navigating between them preserves mounted state; other sections animate normally.
+const sectionKeyOf = (p) =>
+  p === '/' || p === '/setup' || p.startsWith('/map') || p.startsWith('/alerts') || p.startsWith('/settings')
+    ? 'parent'
+    : p;
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -56,7 +61,7 @@ const AuthenticatedApp = () => {
   return (
     <AnimatePresence mode="wait" initial={false}>
       <motion.div
-        key={location.pathname}
+        key={sectionKeyOf(location.pathname)}
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -10 }}
@@ -70,10 +75,13 @@ const AuthenticatedApp = () => {
       <Route element={<ParentProvider><Outlet /></ParentProvider>}>
         <Route path="/setup" element={<Setup />} />
         <Route element={<ParentLayout />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/map" element={<LiveMap />} />
-          <Route path="/alerts" element={<Alerts />} />
-          <Route path="/settings" element={<Settings />} />
+          <Route path="/" element={null} />
+          <Route path="/map" element={null} />
+          <Route path="/map/details" element={<RouteDetailsSheet />} />
+          <Route path="/alerts" element={null} />
+          <Route path="/settings" element={null} />
+          <Route path="/settings/edit-child" element={<EditChildRoute />} />
+          <Route path="/settings/edit-child/:id" element={<EditChildRoute />} />
         </Route>
       </Route>
       <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>

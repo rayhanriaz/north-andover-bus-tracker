@@ -1,4 +1,5 @@
 import React from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { format, parseISO } from 'date-fns';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
@@ -8,9 +9,22 @@ const KIND = { one_day: 'One day', multi_day: 'Multi-day', permanent: 'Permanent
 const SHIFT = { am: 'AM', pm: 'PM', both: 'AM & PM' };
 
 export default function SubstitutionList({ subs, routes, onChange }) {
+  const qc = useQueryClient();
   const today = format(new Date(), 'yyyy-MM-dd');
   const state = (s) => (s.status === 'cancelled' ? 'Cancelled' : s.end_date && s.end_date < today ? 'Ended' : s.start_date > today ? 'Scheduled' : 'Active');
-  const act = async (fn) => { await fn(); onChange?.(); };
+  // Optimistic: mirror the change into the shared 'subs' query cache immediately, roll back on failure
+  const act = async (fn, optimistic) => {
+    const key = ['subs'];
+    const prev = qc.getQueryData(key);
+    if (optimistic) qc.setQueryData(key, (old) => optimistic(old || []));
+    try {
+      await fn();
+    } catch (e) {
+      qc.setQueryData(key, prev);
+      throw e;
+    }
+    onChange?.();
+  };
   if (!subs.length) return <p className="rounded-3xl border border-white/10 bg-card p-6 text-sm text-muted-foreground">No substitutions yet.</p>;
   return (
     <div className="space-y-2.5">
@@ -27,8 +41,8 @@ export default function SubstitutionList({ subs, routes, onChange }) {
             </div>
             {s.message && <div className="mt-2 text-xs text-muted-foreground">“{s.message}”</div>}
             <div className="mt-3 flex gap-2">
-              {s.status !== 'cancelled' && <Button size="sm" variant="secondary" onClick={() => act(() => base44.entities.Substitution.update(s.id, { status: 'cancelled' }))}>Cancel</Button>}
-              <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={() => act(() => base44.entities.Substitution.delete(s.id))}>Delete</Button>
+              {s.status !== 'cancelled' && <Button size="sm" variant="secondary" onClick={() => act(() => base44.entities.Substitution.update(s.id, { status: 'cancelled' }), (old) => old.map((x) => (x.id === s.id ? { ...x, status: 'cancelled' } : x)))}>Cancel</Button>}
+              <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={() => act(() => base44.entities.Substitution.delete(s.id), (old) => old.filter((x) => x.id !== s.id))}>Delete</Button>
             </div>
           </div>
         );

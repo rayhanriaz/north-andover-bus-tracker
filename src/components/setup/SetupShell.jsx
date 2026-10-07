@@ -8,7 +8,7 @@ const LOGO = 'https://media.base44.com/images/public/6ab5dcbfe866793c518dcd76/69
 export default function SetupShell({ step, total, title, subtitle, onBack, children }) {
   return (
     <div className="min-h-screen bg-background">
-      <div className="mx-auto flex min-h-screen max-w-lg flex-col px-5 pb-10 pt-6">
+      <div className="mx-auto flex min-h-screen max-w-lg flex-col px-5 pb-10 pt-[calc(env(safe-area-inset-top)+1.5rem)]">
         <div className="flex items-center gap-3">
           {onBack ? (
             <button onClick={onBack} className="grid h-9 w-9 place-items-center rounded-full bg-white/5 hover:bg-white/10" aria-label="Back">

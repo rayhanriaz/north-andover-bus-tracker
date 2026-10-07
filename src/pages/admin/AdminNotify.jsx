@@ -36,8 +36,17 @@ export default function AdminNotify() {
   };
 
   const ack = async (id) => {
-    await base44.entities.SpeedAlert.update(id, { acknowledged: true });
-    qc.invalidateQueries({ queryKey: ['speed-alerts'] });
+    // Optimistic: mark it acknowledged in the cache immediately, roll back on failure
+    const key = ['speed-alerts'];
+    const prev = qc.getQueryData(key);
+    qc.setQueryData(key, (old) => (old || []).map((s) => (s.id === id ? { ...s, acknowledged: true } : s)));
+    try {
+      await base44.entities.SpeedAlert.update(id, { acknowledged: true });
+      qc.invalidateQueries({ queryKey: key });
+    } catch (e) {
+      qc.setQueryData(key, prev);
+      throw e;
+    }
   };
 
   return (

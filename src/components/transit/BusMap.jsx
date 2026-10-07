@@ -1,7 +1,18 @@
-import React, { useMemo } from 'react';
-import { MapContainer, TileLayer, Polyline, CircleMarker, Marker, Tooltip } from 'react-leaflet';
+import React, { useEffect, useMemo } from 'react';
+import { MapContainer, TileLayer, Polyline, CircleMarker, Marker, Tooltip, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { TILES, ATTR, busIcon, schoolIcon, stopStyle, MIDDLE_SCHOOL } from './mapIcons';
+
+// Keeps Leaflet sizing correct when the map's container is hidden/shown by tab switching
+function AutoResize() {
+  const map = useMap();
+  useEffect(() => {
+    const ro = new ResizeObserver(() => map.invalidateSize());
+    ro.observe(map.getContainer());
+    return () => ro.disconnect();
+  }, [map]);
+  return null;
+}
 
 export default function BusMap({ track, childStopId, interactive = true, padBottom = 36 }) {
   const { route, vehicle: v, stops, nextStop } = track;
@@ -32,6 +43,7 @@ export default function BusMap({ track, childStopId, interactive = true, padBott
       attributionControl={interactive}
     >
       <TileLayer url={TILES} attribution={ATTR} />
+      <AutoResize />
       <Polyline positions={all} pathOptions={{ color: '#a1a1aa', weight: 3, opacity: 0.6, dashArray: '2 8' }} />
       {done.length > 1 && <Polyline positions={done} pathOptions={{ color: '#3f3f46', weight: 6, opacity: 0.9 }} />}
       {live.length > 1 && <Polyline positions={live} pathOptions={{ color: '#e11d2e', weight: 6, opacity: 0.95 }} />}

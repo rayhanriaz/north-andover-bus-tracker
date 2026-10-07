@@ -1,25 +1,19 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { Plus, Pencil, Trash2, Shield, RotateCcw, MapPin, Bus, Bell, BellOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useParent } from '@/lib/transit/ParentContext';
 import { clearProfile } from '@/lib/transit/storage';
 import { amRouteForBus } from '@/lib/transit/routeSelect';
-import ChildEditor from '@/components/settings/ChildEditor';
 import AddressCard from '@/components/settings/AddressCard';
 import DeleteAccountButton from '@/components/settings/DeleteAccountButton';
 
 export default function Settings() {
   const { profile, update, data } = useParent();
-  const [editing, setEditing] = useState(null); // child object, 'new', or null
+  const navigate = useNavigate();
   const kids = profile.children;
   const stopName = (k) => amRouteForBus(data.routes, k.busNumber)?.stops.find((s) => s.id === k.stopId)?.name;
 
-  const saveChild = (c) => {
-    const exists = kids.some((k) => k.id === c.id);
-    update({ ...profile, children: exists ? kids.map((k) => (k.id === c.id ? c : k)) : [...kids, c] });
-    setEditing(null);
-  };
   const remove = (id) => update({ ...profile, children: kids.filter((k) => k.id !== id) });
   const reset = () => { clearProfile(); window.location.href = '/setup'; };
   const toggleNotif = async (val) => {
@@ -43,11 +37,11 @@ export default function Settings() {
               <div className="flex items-center gap-1.5 text-xs text-muted-foreground"><Bus className="h-3 w-3" /> Bus {k.busNumber}</div>
               <div className="flex items-center gap-1.5 truncate text-xs text-muted-foreground"><MapPin className="h-3 w-3" /> {stopName(k) || 'No stop selected'}</div>
             </div>
-            <Button variant="secondary" size="sm" onClick={() => setEditing(k)}><Pencil className="h-3.5 w-3.5" /> Edit</Button>
+            <Button variant="secondary" size="sm" onClick={() => navigate(`/settings/edit-child/${k.id}`)}><Pencil className="h-3.5 w-3.5" /> Edit</Button>
             {kids.length > 1 && <Button variant="ghost" size="icon" onClick={() => remove(k.id)} aria-label="Remove"><Trash2 className="h-4 w-4 text-muted-foreground" /></Button>}
           </div>
         ))}
-        <button onClick={() => setEditing('new')} className="flex w-full items-center justify-center gap-2 rounded-2xl p-3.5 text-sm font-semibold text-primary hover:bg-white/5">
+        <button onClick={() => navigate('/settings/edit-child')} className="flex w-full items-center justify-center gap-2 rounded-2xl p-3.5 text-sm font-semibold text-primary hover:bg-white/5">
           <Plus className="h-4 w-4" /> Add Child
         </button>
       </section>
@@ -71,7 +65,6 @@ export default function Settings() {
         <Button asChild variant="ghost" className="h-12 flex-1 rounded-2xl text-muted-foreground"><Link to="/admin"><Shield className="h-4 w-4" /> Transportation office</Link></Button>
       </div>
       <DeleteAccountButton />
-      <ChildEditor open={!!editing} onOpenChange={(o) => !o && setEditing(null)} initial={editing === 'new' ? null : editing} routes={data.routes} geo={profile.address?.geo} onSave={saveChild} />
     </div>
   );
 }
