@@ -59,10 +59,30 @@ export function trackBus(bus, route, now, focusStop, reroute) {
   };
 }
 
+// The child's stop is chosen on the AM route during setup; resolve the same
+// physical corner on whichever run (AM/PM) is active right now.
+export function homeStopForChild(route, allRoutes, busNumber, stopId) {
+  const direct = route.stops.find((s) => s.id === stopId);
+  if (direct) return direct;
+  const origin = allRoutes
+    .filter((r) => String(r.home_bus_number) === String(busNumber))
+    .flatMap((r) => r.stops || [])
+    .find((s) => s.id === stopId);
+  if (!origin) return route.stops[0];
+  return (
+    route.stops.find((s) => s.name === origin.name) ||
+    route.stops.reduce(
+      (b, s) => (!b || dist([origin.lat, origin.lng], [s.lat, s.lng]) < dist([origin.lat, origin.lng], [b.lat, b.lng]) ? s : b),
+      null
+    ) ||
+    route.stops[0]
+  );
+}
+
 export function trackChild(child, data, now, reroutes = {}) {
   const route = activeRouteForBus(data.routes, child.busNumber, now);
   if (!route || !route.path?.length) return { child, missing: true };
-  const homeStop = route.stops.find((s) => s.id === child.stopId) || route.stops[0];
+  const homeStop = homeStopForChild(route, data.routes, child.busNumber, child.stopId);
   const sub = findSubstitution(data.subs, child.busNumber, now);
   const childStop = homeStop;
   const busNumber = sub ? String(sub.replacement_bus_number) : String(child.busNumber);
