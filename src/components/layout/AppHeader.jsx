@@ -8,7 +8,7 @@ const LOGO = 'https://media.base44.com/images/public/6ab5dcbfe866793c518dcd76/69
 
 export default function AppHeader({ demo, alertCount }) {
   return (
-    <header className="sticky top-0 z-[1100] border-b border-white/5 bg-background/80 backdrop-blur-xl">
+    <header className="pt-[env(safe-area-inset-top)] sticky top-0 z-[1100] border-b border-white/5 bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4">
         <Link to="/" className="flex items-center gap-3">
           <Image src={LOGO} alt="NORA" className="h-9 w-9 rounded-xl" />

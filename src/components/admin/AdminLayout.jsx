@@ -32,7 +32,7 @@ export default function AdminLayout() {
   if (!unlocked) return <AdminCodeGate onUnlocked={() => setUnlocked(true)} />;
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-[1100] border-b border-white/5 bg-background/85 backdrop-blur-xl">
+      <header className="pt-[env(safe-area-inset-top)] sticky top-0 z-[1100] border-b border-white/5 bg-background/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 md:px-6">
           <div className="flex items-center gap-3">
             <Image src={LOGO} alt="NORA" className="h-9 w-9 rounded-xl" />

@@ -7,6 +7,7 @@ import { clearProfile } from '@/lib/transit/storage';
 import { amRouteForBus } from '@/lib/transit/routeSelect';
 import ChildEditor from '@/components/settings/ChildEditor';
 import AddressCard from '@/components/settings/AddressCard';
+import DeleteAccountButton from '@/components/settings/DeleteAccountButton';
 
 export default function Settings() {
   const { profile, update, data } = useParent();
@@ -69,6 +70,7 @@ export default function Settings() {
         <Button variant="secondary" className="h-12 flex-1 rounded-2xl" onClick={reset}><RotateCcw className="h-4 w-4" /> Start setup over</Button>
         <Button asChild variant="ghost" className="h-12 flex-1 rounded-2xl text-muted-foreground"><Link to="/admin"><Shield className="h-4 w-4" /> Transportation office</Link></Button>
       </div>
+      <DeleteAccountButton />
       <ChildEditor open={!!editing} onOpenChange={(o) => !o && setEditing(null)} initial={editing === 'new' ? null : editing} routes={data.routes} geo={profile.address?.geo} onSave={saveChild} />
     </div>
   );

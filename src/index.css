@@ -49,10 +49,12 @@
   * {
     @apply border-border outline-ring/50;
   }
-  html { color-scheme: dark; }
+  html { color-scheme: dark; overscroll-behavior-y: none; }
   body {
     @apply bg-background text-foreground font-body antialiased;
+    overscroll-behavior-y: none;
   }
+  header, nav, button, a, svg { -webkit-user-select: none; user-select: none; }
 }
 
 @layer components {
