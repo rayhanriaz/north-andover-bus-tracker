@@ -1,13 +1,14 @@
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
-import { BrowserRouter as Router, Route, Routes, Navigate, Outlet, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, Outlet, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import ScrollToTop from './components/ScrollToTop';
 import ProtectedRoute from '@/components/ProtectedRoute';
+import RequireAuthRedirect from '@/components/RequireAuthRedirect';
 // Add page imports here
 import Login from '@/pages/Login';
 import Register from '@/pages/Register';
@@ -72,19 +73,21 @@ const AuthenticatedApp = () => {
       <Route path="/register" element={<Register />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
-      <Route element={<ParentProvider><Outlet /></ParentProvider>}>
-        <Route path="/setup" element={<Setup />} />
-        <Route element={<ParentLayout />}>
-          <Route path="/" element={null} />
-          <Route path="/map" element={null} />
-          <Route path="/map/details" element={<RouteDetailsSheet />} />
-          <Route path="/alerts" element={null} />
-          <Route path="/settings" element={null} />
-          <Route path="/settings/edit-child" element={<EditChildRoute />} />
-          <Route path="/settings/edit-child/:id" element={<EditChildRoute />} />
+      <Route element={<ProtectedRoute unauthenticatedElement={<RequireAuthRedirect />} />}>
+        <Route element={<ParentProvider><Outlet /></ParentProvider>}>
+          <Route path="/setup" element={<Setup />} />
+          <Route element={<ParentLayout />}>
+            <Route path="/" element={null} />
+            <Route path="/map" element={null} />
+            <Route path="/map/details" element={<RouteDetailsSheet />} />
+            <Route path="/alerts" element={null} />
+            <Route path="/settings" element={null} />
+            <Route path="/settings/edit-child" element={<EditChildRoute />} />
+            <Route path="/settings/edit-child/:id" element={<EditChildRoute />} />
+          </Route>
         </Route>
       </Route>
-      <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
+      <Route element={<ProtectedRoute unauthenticatedElement={<RequireAuthRedirect />} />}>
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<AdminLiveMap />} />
           <Route path="substitutions" element={<AdminSubstitutions />} />

@@ -128,12 +128,20 @@ export default function Login() {
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-xs text-muted-foreground">
-        Bus driver?{" "}
-        <Link to="/drive" className="text-primary font-medium hover:underline">
-          Open the driver console
-        </Link>
-      </p>
+      <div className="mt-6 space-y-1.5 text-center text-xs text-muted-foreground">
+        <p>
+          Bus driver?{" "}
+          <Link to="/drive" className="text-primary font-medium hover:underline">
+            Open the driver console
+          </Link>
+        </p>
+        <p>
+          Admin?{" "}
+          <Link to="/admin" className="text-primary font-medium hover:underline">
+            Open the transportation office
+          </Link>
+        </p>
+      </div>
     </AuthLayout>
   );
 }
