@@ -13,7 +13,7 @@ const ORDER = { high: 0, medium: 1, info: 2 };
 
 export default function Alerts() {
   const { tracks, data, profile } = useParent();
-  const weather = useWeather(profile?.prefs?.demoWeather);
+  const weather = useWeather();
   const announcements = useAnnouncements();
   const { pull, busy, handlers } = usePullToRefresh(async () => {
     await queryClientInstance.invalidateQueries();

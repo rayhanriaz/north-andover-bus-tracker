@@ -20,7 +20,7 @@ const tabOf = (p) => {
 };
 
 export default function ParentLayout() {
-  const { profile, tracks, data } = useParent();
+  const { profile, tracks } = useParent();
   const announcements = useAnnouncements();
   const location = useLocation();
   const tab = tabOf(location.pathname);
@@ -41,11 +41,10 @@ export default function ParentLayout() {
 
   if (!profile?.children?.length) return <Navigate to="/setup" replace />;
   const alertCount = buildAlerts(tracks, undefined, announcements).filter((a) => a.severity !== 'info').length;
-  const demo = data.buses.some((b) => b.is_demo);
 
   return (
     <div className="min-h-screen bg-background pb-24 md:pb-0">
-      <AppHeader demo={demo} alertCount={alertCount} />
+      <AppHeader alertCount={alertCount} />
       <main className="px-4 md:px-6">
         {/* All four tabs stay mounted; display toggling keeps scroll, map and form state alive */}
         <div className={tab === 'home' ? 'block' : 'hidden'}><Home /></div>

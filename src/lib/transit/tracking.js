@@ -1,6 +1,6 @@
 import { format } from 'date-fns';
 import { nearestOnPath, dist } from './geo';
-import { vehicleState, scheduleBase } from './simulate';
+import { vehicleState, scheduleBase } from './vehicle';
 import { activeRouteForBus } from './routeSelect';
 
 export const OFF_ROUTE_M = 75; // ignore GPS noise below this distance from the official route

@@ -74,8 +74,6 @@ export default async function(req) {
       gps_lng: lng,
       gps_heading: typeof heading === 'number' && Number.isFinite(heading) ? heading : null,
       gps_timestamp: updated_at,
-      data_source: 'live',
-      is_demo: false,
       active: true,
     });
 

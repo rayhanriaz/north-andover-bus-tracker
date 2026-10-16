@@ -13,7 +13,7 @@ export default function FleetBusCard({ item, now, selected, onClick }) {
     ['ETA', eta != null ? `${mins(eta)} min` : '—'],
     ['Delay', t.stale ? '—' : `${t.delayMin} min`],
     ['GPS', t.vehicle ? ago(now - t.vehicle.gpsTime) : 'No signal'],
-    ['Source', bus.data_source === 'live' ? 'Live GPS' : 'Simulated'],
+    ['Source', bus.gps_timestamp ? 'Live GPS' : 'Awaiting driver'],
   ];
   return (
     <button onClick={onClick} className={`w-full rounded-2xl border p-4 text-left transition ${selected ? 'border-primary bg-primary/5' : 'border-white/10 bg-card hover:border-white/25'}`}>

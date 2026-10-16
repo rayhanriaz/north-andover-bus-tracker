@@ -18,7 +18,7 @@ export default function AdminRoutes() {
 
   const create = async () => {
     const r = await base44.entities.Route.create({
-      name: 'New Route', home_bus_number: '', shift: 'am', is_demo: false, start_time: '07:15',
+      name: 'New Route', home_bus_number: '', shift: 'am', start_time: '07:15',
       stops: [{ id: `school-${Date.now()}`, name: 'North Andover High School', lat: SCHOOL[0], lng: SCHOOL[1], seq: 1, t: 0, is_school: true }],
       path: [], total_sec: 0,
     });

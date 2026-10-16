@@ -6,7 +6,7 @@ import { buildAlerts } from '@/lib/transit/alerts';
 
 export default function NotificationsManager() {
   const { tracks, profile } = useParent();
-  const weather = useWeather(profile?.prefs?.demoWeather);
+  const weather = useWeather();
   const announcements = useAnnouncements();
   const shown = useRef(new Set());
 

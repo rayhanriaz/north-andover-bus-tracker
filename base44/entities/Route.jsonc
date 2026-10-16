@@ -18,13 +18,9 @@
       "default": "am",
       "description": "Which run this route serves (AM or PM); the active route for a bus is chosen by time of day"
     },
-    "is_demo": {
-      "type": "boolean",
-      "default": true
-    },
     "start_time": {
       "type": "string",
-      "description": "HH:mm departure time used for live data schedules"
+      "description": "HH:mm departure time used for schedules"
     },
     "end_time": {
       "type": "string",

@@ -51,7 +51,7 @@ export default function SubstitutionForm({ buses, routes, onPublished }) {
     if (existing) {
       await base44.entities.Bus.update(existing.id, { current_route_id: route.id, active: true });
     } else {
-      await base44.entities.Bus.create({ bus_number: replacement, active: true, is_demo: false, data_source: 'live', current_route_id: route.id });
+      await base44.entities.Bus.create({ bus_number: replacement, active: true, current_route_id: route.id });
     }
     setSaving(false);
     setF(init());

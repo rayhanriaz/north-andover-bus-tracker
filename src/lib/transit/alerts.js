@@ -24,7 +24,7 @@ export function buildAlerts(tracks, weather, announcements = []) {
     }
     if (t.reroute) out.push({ id: `rr-${key}`, type: 'reroute', severity: 'medium', child: t, title: 'Bus Off Planned Route', body: `Bus ${t.busNumber} is currently off its official route. The live projected route and ETA are being updated.` });
   });
-  (weather?.advisories || []).forEach((a, i) => out.push({ id: `wx-${i}`, type: 'weather', severity: a.severe ? 'high' : 'medium', title: a.title, body: a.body, demo: a.demo }));
+  (weather?.advisories || []).forEach((a, i) => out.push({ id: `wx-${i}`, type: 'weather', severity: a.severe ? 'high' : 'medium', title: a.title, body: a.body }));
   announcements.forEach((a) => out.push({ id: `ann-${a.id}`, type: 'announcement', severity: 'high', title: a.title || 'Transportation notice', body: a.body }));
   return out;
 }

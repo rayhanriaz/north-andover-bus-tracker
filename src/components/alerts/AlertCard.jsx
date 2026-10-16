@@ -20,7 +20,6 @@ export default function AlertCard({ alert }) {
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-display text-sm font-extrabold">{alert.title}</span>
           {alert.child && <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold">{alert.child.child.name} · Bus {alert.child.busNumber}</span>}
-          {alert.demo && <span className="rounded-full border border-primary/50 px-2 py-0.5 text-[10px] font-bold text-primary">DEMO</span>}
         </div>
         <p className="mt-1 text-sm leading-snug text-muted-foreground">{alert.body}</p>
       </div>

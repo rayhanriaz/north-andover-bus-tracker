@@ -1,12 +1,11 @@
 import React from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import DemoBadge from '@/components/transit/DemoBadge';
 import { NAV } from './nav';
 import { Image } from '@/components/ui/image';
 
 const LOGO = 'https://media.base44.com/images/public/6ab5dcbfe866793c518dcd76/698c2878e_ChatGPTImageSep27202612_02_39PM.png';
 
-export default function AppHeader({ demo, alertCount }) {
+export default function AppHeader({ alertCount }) {
   return (
     <header className="pt-[env(safe-area-inset-top)] sticky top-0 z-[1100] border-b border-white/5 bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4">
@@ -25,7 +24,6 @@ export default function AppHeader({ demo, alertCount }) {
             </NavLink>
           ))}
         </nav>
-        {demo && <DemoBadge />}
       </div>
     </header>
   );

@@ -17,7 +17,7 @@ import WeatherCard from '@/components/home/WeatherCard';
 
 export default function Home() {
   const { tracks, selected: t, setSelectedId, data, profile } = useParent();
-  const weather = useWeather(profile?.prefs?.demoWeather);
+  const weather = useWeather();
   const announcements = useAnnouncements();
   const { pull, busy, handlers } = usePullToRefresh(async () => {
     await queryClientInstance.invalidateQueries();

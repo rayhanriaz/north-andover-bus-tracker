@@ -10,20 +10,6 @@
       "type": "boolean",
       "default": true
     },
-    "is_demo": {
-      "type": "boolean",
-      "default": true,
-      "description": "Simulated demo bus"
-    },
-    "data_source": {
-      "type": "string",
-      "enum": [
-        "demo",
-        "live"
-      ],
-      "default": "demo",
-      "description": "demo = simulated GPS, live = gps_* fields from a real tracker"
-    },
     "current_route_id": {
       "type": "string",
       "description": "Route this bus is operating today"
@@ -39,31 +25,8 @@
     },
     "gps_timestamp": {
       "type": "string",
-      "format": "date-time"
-    },
-    "sim_scenario": {
-      "type": "string",
-      "enum": [
-        "normal",
-        "delayed",
-        "stale_gps",
-        "deviation"
-      ],
-      "default": "normal"
-    },
-    "sim_delay_min": {
-      "type": "number",
-      "default": 0
-    },
-    "sim_path": {
-      "type": "array",
-      "items": {
-        "type": "array",
-        "items": {
-          "type": "number"
-        }
-      },
-      "description": "Demo only: actual driven path [lat,lng,sec] for deviation scenario"
+      "format": "date-time",
+      "description": "Last location report from the driver console"
     },
     "notes": {
       "type": "string"

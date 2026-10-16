@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { ShieldAlert, ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/lib/AuthContext';
-import DemoBadge from '@/components/transit/DemoBadge';
 import AdminCodeGate from '@/components/admin/AdminCodeGate';
 import { Image } from '@/components/ui/image';
 
@@ -49,7 +48,6 @@ export default function AdminLayout() {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-3">
-            <DemoBadge />
             <Link to="/" className="flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-white"><ArrowLeft className="h-3.5 w-3.5" /> Parent app</Link>
           </div>
         </div>

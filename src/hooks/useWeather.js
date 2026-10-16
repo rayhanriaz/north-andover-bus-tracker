@@ -49,15 +49,12 @@ async function load() {
   return { current: wx.current, commute, alerts };
 }
 
-export default function useWeather(demoAdvisory) {
+export default function useWeather() {
   const q = useQuery({ queryKey: ['weather'], queryFn: load, staleTime: 10 * 60 * 1000, refetchInterval: 15 * 60 * 1000 });
-  if (!q.data) return { loading: q.isLoading, error: q.isError, advisories: demoAdvisory ? [DEMO] : [] };
+  if (!q.data) return { loading: q.isLoading, error: q.isError, advisories: [] };
   const { commute, alerts } = q.data;
   const advisories = [...alerts];
   if (commute.snow && commute.precipProb >= 40) advisories.push({ title: 'Weather Advisory', body: `Snow is possible during the ${commute.label.toLowerCase()}. Snow may increase travel times.` });
   else if (commute.precipProb >= 60) advisories.push({ title: 'Weather Advisory', body: `Rain is likely during the ${commute.label.toLowerCase()}. Wet roads may increase travel times.` });
-  if (demoAdvisory) advisories.push(DEMO);
   return { ...q.data, advisories };
 }
-
-const DEMO = { title: 'Weather Advisory (Demo)', body: 'DEMO SCENARIO: Snow is expected during the morning commute. Snow may increase travel times.', demo: true };

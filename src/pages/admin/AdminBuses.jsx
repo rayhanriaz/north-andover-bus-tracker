@@ -36,7 +36,7 @@ export default function AdminBuses() {
             </div>
             <div className="mt-2 space-y-0.5 text-xs text-muted-foreground">
               <div>Routes: <span className="text-white">{routeLines(b)}</span></div>
-              <div>GPS: <span className="text-white">{b.data_source === 'live' ? 'Live tracker' : `Simulated · ${b.sim_scenario || 'normal'}`}</span></div>
+              <div>GPS: <span className="text-white">{b.gps_timestamp ? 'Live tracker' : 'Awaiting driver'}</span></div>
               {b.notes && <div>{b.notes}</div>}
             </div>
             <div className="mt-3 flex gap-2">

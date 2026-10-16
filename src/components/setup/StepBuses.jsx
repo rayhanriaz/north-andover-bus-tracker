@@ -29,7 +29,6 @@ export default function StepBuses({ kids, setKids, routes, onNext }) {
           </div>
         ))}
       </div>
-      <p className="mt-6 text-xs text-muted-foreground">Showing demonstration buses. These are simulated and are not actual North Andover buses.</p>
       <NextButton disabled={!kids.every((k) => known(k.busNumber))} onClick={onNext} />
     </>
   );
