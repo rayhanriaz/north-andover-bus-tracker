@@ -20,7 +20,6 @@ export default function AdminCodeGate({ onUnlocked }) {
     try {
       const code = `${prefix.trim().toUpperCase()}-${num.trim()}`;
       await base44.functions.invoke('verifyAdminCode', { code });
-      sessionStorage.setItem('admin_code_ok', '1');
       onUnlocked();
     } catch (err) {
       setError(err?.response?.data?.error || 'Invalid admin code.');

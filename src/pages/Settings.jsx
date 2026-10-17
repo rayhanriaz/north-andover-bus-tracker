@@ -1,6 +1,6 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Plus, Pencil, Trash2, Shield, RotateCcw, MapPin, Bus, Bell, BellOff } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Plus, Pencil, Trash2, RotateCcw, MapPin, Bus, Bell, BellOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useParent } from '@/lib/transit/ParentContext';
 import { clearProfile } from '@/lib/transit/storage';
@@ -60,10 +60,7 @@ export default function Settings() {
           </button>
         </div>
       </section>
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <Button variant="secondary" className="h-12 flex-1 rounded-2xl" onClick={reset}><RotateCcw className="h-4 w-4" /> Start setup over</Button>
-        <Button asChild variant="ghost" className="h-12 flex-1 rounded-2xl text-muted-foreground"><Link to="/admin"><Shield className="h-4 w-4" /> Transportation office</Link></Button>
-      </div>
+      <Button variant="secondary" className="h-12 w-full rounded-2xl" onClick={reset}><RotateCcw className="h-4 w-4" /> Start setup over</Button>
       <DeleteAccountButton />
     </div>
   );

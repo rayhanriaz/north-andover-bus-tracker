@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { ShieldAlert, ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/lib/AuthContext';
 import AdminCodeGate from '@/components/admin/AdminCodeGate';
+import useConsoleGate from '@/hooks/useConsoleGate';
 import { Image } from '@/components/ui/image';
 
 const LOGO = 'https://media.base44.com/images/public/6ab5dcbfe866793c518dcd76/698c2878e_ChatGPTImageSep27202612_02_39PM.png';
@@ -17,7 +18,7 @@ const TABS = [
 
 export default function AdminLayout() {
   const { user } = useAuth();
-  const [unlocked, setUnlocked] = useState(() => sessionStorage.getItem('admin_code_ok') === '1');
+  const [unlocked, unlock] = useConsoleGate('nora_admin_unlock');
   if (user?.role !== 'admin') {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center p-6 text-center">
@@ -28,7 +29,7 @@ export default function AdminLayout() {
       </div>
     );
   }
-  if (!unlocked) return <AdminCodeGate onUnlocked={() => setUnlocked(true)} />;
+  if (!unlocked) return <AdminCodeGate onUnlocked={unlock} />;
   return (
     <div className="min-h-screen">
       <header className="pt-[env(safe-area-inset-top)] sticky top-0 z-[1100] border-b border-white/5 bg-background/85 backdrop-blur-xl">

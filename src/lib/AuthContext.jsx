@@ -1,6 +1,7 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { appParams } from '@/lib/app-params';
+import { isLoginExpired, markLastActive } from '@/lib/session';
 
 const AuthContext = createContext();
 
@@ -17,7 +18,34 @@ export const AuthProvider = ({ children }) => {
     checkAppState();
   }, []);
 
+  // Track presence: leaving the app records the time, and returning after a
+  // 30+ minute gap (without "Remember me") signs the user out.
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        markLastActive();
+        return;
+      }
+      if (isLoginExpired()) {
+        if (localStorage.getItem('base44_access_token')) {
+          base44.auth.logout();
+          window.location.href = '/login';
+        }
+      } else {
+        markLastActive();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
+
   const checkAppState = async () => {
+    // A login without "Remember me" only survives 30 minutes away from the app
+    if (appParams.token && isLoginExpired()) {
+      base44.auth.logout();
+      window.location.replace('/login');
+      return;
+    }
     try {
       setIsLoadingPublicSettings(true);
       setAuthError(null);

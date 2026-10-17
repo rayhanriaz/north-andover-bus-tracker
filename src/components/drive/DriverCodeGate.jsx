@@ -20,7 +20,6 @@ export default function DriverCodeGate({ onUnlocked }) {
     try {
       const code = `${prefix.trim().toUpperCase()}-${num.trim()}`;
       await base44.functions.invoke('verifyDriverCode', { code });
-      sessionStorage.setItem('driver_code_ok', '1');
       onUnlocked();
     } catch (err) {
       setError(err?.response?.data?.error || 'Invalid driver code.');

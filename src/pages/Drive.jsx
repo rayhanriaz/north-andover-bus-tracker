@@ -7,6 +7,7 @@ import SharePanel from '@/components/drive/SharePanel';
 import useLocationShare from '@/hooks/useLocationShare';
 import PageLoader from '@/components/transit/PageLoader';
 import DriverCodeGate from '@/components/drive/DriverCodeGate';
+import useConsoleGate from '@/hooks/useConsoleGate';
 import { Bus, ShieldAlert, ArrowLeft } from 'lucide-react';
 
 const STORED_BUS = 'drive_bus_number';
@@ -15,7 +16,7 @@ export default function Drive() {
   const [user, setUser] = useState(null);
   const [loadingUser, setLoadingUser] = useState(true);
   const [busNumber, setBusNumber] = useState(() => localStorage.getItem(STORED_BUS) || '');
-  const [unlocked, setUnlocked] = useState(() => sessionStorage.getItem('driver_code_ok') === '1');
+  const [unlocked, unlock] = useConsoleGate('nora_driver_unlock');
 
   useEffect(() => {
     base44.auth.me().then(setUser).catch(() => setUser(null)).finally(() => setLoadingUser(false));
@@ -43,7 +44,7 @@ export default function Drive() {
     );
   }
 
-  if (!unlocked) return <DriverCodeGate onUnlocked={() => setUnlocked(true)} />;
+  if (!unlocked) return <DriverCodeGate onUnlocked={unlock} />;
 
   return (
     <div className="mx-auto max-w-md space-y-5 px-4 py-6">
